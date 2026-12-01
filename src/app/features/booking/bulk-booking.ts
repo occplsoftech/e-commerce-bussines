@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '@core/services/notification.service';
 import { Icon } from '@shared/components/icon';
 import { errorMessage, saveBlob } from '@shared/utils/http-error';
-import { forkJoin } from 'rxjs';
+import { catchError, from, map, mergeMap, of, toArray } from 'rxjs';
 import { PortalService } from '@core/services/portal.service';
 import { BookingDetail } from '@core/models/portal.model';
 import { BulkBookingService, BulkItem, BulkPreview, BulkResult, BulkRow } from './bulk-booking.service';
@@ -14,6 +14,8 @@ import { printLabels } from './label-sheet';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const MAX_BYTES = 5 * 1024 * 1024;
+/** How many shipments are loaded at once for printing (a sheet can have 100). */
+const LABEL_LOADS_AT_ONCE = 6;
 
 /**
  * Book many shipments from one Excel sheet: download the template, upload it, see every row checked and priced (the customer's own
@@ -176,6 +178,7 @@ export class BulkBooking {
   private readonly service = inject(BulkBookingService);
   private readonly notify = inject(NotificationService);
   private readonly portal = inject(PortalService);
+  private readonly injector = inject(Injector);
 
   protected readonly accept = `.xlsx,${XLSX}`;
   protected readonly busy = signal(false);
@@ -273,19 +276,37 @@ export class BulkBooking {
     return Array.from({ length: n }, (_, i) => i + 1);
   }
 
-  /** Loads every booked shipment, draws its label(s) and prints them all, four to an A4 sheet. */
+  /**
+   * Loads every booked shipment (a few at a time), draws its label(s) and prints them all, four to an A4 sheet. A shipment that
+   * cannot be loaded does not stop the others: they are printed, and the rows left out are named so they can be printed one by one.
+   */
   protected printAll(): void {
-    const ids = (this.results() ?? []).filter((r) => r.booked && r.bookingId).map((r) => r.bookingId!);
-    if (!ids.length) return;
+    if (this.printing()) return;
+    const booked = (this.results() ?? []).filter((r) => r.booked && r.bookingId);
+    if (!booked.length) return;
     this.printing.set(true);
     this.labelError.set('');
-    forkJoin(ids.map((id) => this.portal.booking(id))).subscribe({
-      next: (bookings) => {
-        this.labelBookings.set(bookings);
-        // let the labels render before they are copied to the print sheet
-        setTimeout(() => { this.printing.set(false); printLabels(); }, 300);
-      },
-      error: (e) => { this.printing.set(false); void errorMessage(e, 'The labels could not be prepared. Open the shipments to print them one by one.').then((m) => this.labelError.set(m)); }
+    from(booked).pipe(
+      mergeMap((r) => this.portal.booking(r.bookingId!).pipe(
+        map((b): { row: number; booking: BookingDetail | null } => ({ row: r.row, booking: b })),
+        catchError(() => of({ row: r.row, booking: null }))), LABEL_LOADS_AT_ONCE),
+      toArray()
+    ).subscribe((loaded) => {
+      loaded.sort((a, b) => a.row - b.row);
+      const ok = loaded.filter((l) => l.booking).map((l) => l.booking!);
+      const missing = loaded.filter((l) => !l.booking).map((l) => l.row);
+      if (!ok.length) {
+        this.printing.set(false);
+        this.labelError.set('The labels could not be prepared. Open the shipments to print them one by one.');
+        return;
+      }
+      if (missing.length) {
+        this.labelError.set(`The label${missing.length === 1 ? '' : 's'} for row${missing.length === 1 ? '' : 's'} ${missing.join(', ')} could not be loaded `
+          + `and ${missing.length === 1 ? 'is' : 'are'} not in this print. Open ${missing.length === 1 ? 'that shipment' : 'those shipments'} to print ${missing.length === 1 ? 'it' : 'them'}.`);
+      }
+      this.labelBookings.set(ok);
+      // print once the labels are on the page, so the print sheet copies all of them
+      afterNextRender(() => { this.printing.set(false); printLabels(); }, { injector: this.injector });
     });
   }
 
