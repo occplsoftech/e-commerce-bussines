@@ -63,6 +63,22 @@ describe('NewShipment', () => {
     expect('codAmount' in again.request.body.pkg).toBe(false);
   });
 
+  it('asks for installation only when it is ticked, and keeps the tick in the draft', () => {
+    const c = TestBed.createComponent(NewShipment).componentInstance;
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fill(c);
+    c.compare();
+    const plain = TestBed.inject(HttpTestingController).expectOne('/api/v1/customer-portal/rates/compare');
+    expect('installationRequired' in plain.request.body).toBe(false);
+    plain.flush({ data: { quoteId: 'q3' } });
+
+    c.form.patchValue({ installationRequired: true });
+    c.compare();
+    const req = TestBed.inject(HttpTestingController).expectOne('/api/v1/customer-portal/rates/compare');
+    expect(req.request.body.installationRequired).toBe(true);
+    expect(TestBed.inject(BookingDraftService).draft()!.installationRequired).toBe(true);
+  });
+
   it('shows the server\'s validation message', () => {
     const c = TestBed.createComponent(NewShipment).componentInstance;
     fill(c);

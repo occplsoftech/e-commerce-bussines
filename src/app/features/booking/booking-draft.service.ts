@@ -31,6 +31,8 @@ export interface ShipmentDraft {
   returnOfBookingId?: string | null;
   /** The inbox order this booking is for (it is marked booked when the booking succeeds). */
   orderId?: string | null;
+  /** Our delivery person installs the item at delivery (OCCPL Network only); charged once it is done. */
+  installationRequired?: boolean;
 }
 
 const KEY = 'ecb.booking.draft';

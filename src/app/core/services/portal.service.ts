@@ -27,7 +27,8 @@ export class PortalService {
   compareRates(draft: ShipmentDraft): Observable<RateQuote> {
     return this.api.post<RateQuote>(API.portal.compareRates, { pickup: draft.pickup, delivery: draft.delivery, pkg: draft.package,
       ...(draft.returnOfBookingId ? { returnOfBookingId: draft.returnOfBookingId } : {}),
-      ...(draft.orderId ? { orderId: draft.orderId } : {}) });
+      ...(draft.orderId ? { orderId: draft.orderId } : {}),
+      ...(draft.installationRequired ? { installationRequired: true } : {}) });
   }
 
   /** Rate calculator: prices from pincodes and a package only. Nothing is stored; the options cannot be booked as they are. */
