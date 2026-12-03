@@ -16,6 +16,7 @@ import { LabelSheet } from '@features/booking/label-sheet';
 import { BookingPhotos } from '@features/booking/booking-photos';
 
 /** One booking: its status flow, who, what, the frozen price, live tracking history from the courier and the label download. */
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { CourierLogo } from '@shared/components/courier-logo';
 
 /** Today plus {@code days}, as YYYY-MM-DD in India time (what the date input and the server both use). */
@@ -113,7 +114,7 @@ function isoDate(days: number): string {
                   <div><dt>Cash on delivery</dt><dd>{{ b.codAmount | currency: b.currency : 'symbol' : '1.2-2' }}
                     <span class="small cod-state">@if (b.codCollectedAt) { · collected {{ b.codCollectedAt | date: 'd MMM' }}, credited to your wallet } @else { · to be collected on delivery }</span></dd></div>
                 }
-                @if (b.rtoCharge) {
+                @if (showAmounts() && b.rtoCharge) {
                   <div><dt>Return charge (RTO)</dt><dd>{{ b.rtoCharge | currency: b.currency : 'symbol' : '1.2-2' }}
                     <span class="small cod-state"> · the forward freight, taken from your wallet@if (b.rtoChargedAt) { on {{ b.rtoChargedAt | date: 'd MMM' }} }</span></dd></div>
                 }
@@ -253,6 +254,7 @@ function isoDate(days: number): string {
             @if (b.status !== 'FAILED') {
               <article class="app-card box"><ecb-booking-photos [bookingId]="b.bookingId" [editable]="b.status === 'BOOKED' || b.status === 'OUTCOME_UNKNOWN'" /></article>
             }
+            @if (showAmounts()) {
             <article class="app-card box">
               <h2 class="text-h2">Price</h2>
               <table class="charges">
@@ -265,6 +267,7 @@ function isoDate(days: number): string {
               </table>
               <p class="text-caption">The price you confirmed when booking.</p>
             </article>
+            }
           </div>
         </div>
         @if (showLabel()) { <ecb-label-sheet [booking]="b" /> }
@@ -317,6 +320,8 @@ function isoDate(days: number): string {
   `]
 })
 export class BookingDetail implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   readonly bookingId = input.required<string>();
   private readonly portal = inject(PortalService);
   readonly booking = signal<Detail | null>(null);

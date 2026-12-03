@@ -17,6 +17,7 @@ export function newIdempotencyKey(): string {
 }
 
 /** Step 4: review the shipment and the frozen price, then book once. */
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { CourierLogo } from '@shared/components/courier-logo';
 
 @Component({
@@ -43,6 +44,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
               <ecb-courier-logo [code]="o.providerCode" [name]="o.providerName" style="--logo-size:3.4rem" />
               <div><div class="ticket__name">{{ o.providerName }}</div><div class="text-caption">{{ o.serviceName }}</div></div>
             </header>
+            @if (showAmounts()) {
             <table>
               <tbody>
                 @for (l of o.breakdown; track $index) {
@@ -54,6 +56,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
               <span>Total payable</span>
               <strong class="num-tabular">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</strong>
             </div>
+            }
             @if (o.providerCode === 'OCCPL_NETWORK') {
               <p class="note"><ecb-icon name="local_shipping" /> OCCPL collects the parcel from your pickup address; the tracking number is issued when it is collected.</p>
             }
@@ -89,7 +92,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
           </article>
         </div>
 
- @if (draft(); as dd) {
+ @if (showAmounts() && draft(); as dd) {
           <p class="paynote" [class.paynote--topay]="dd.package.paymentMode === 'TOPAY'">
             @if (dd.package.paymentMode === 'TOPAY') { <ecb-icon name="sell" /> To Pay: nothing is taken from your wallet. The receiver pays {{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }} on delivery. }
             @else { <ecb-icon name="account_balance_wallet" /> {{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }} is taken from your wallet when you book. Credit accounts are billed on their invoice instead. }
@@ -98,12 +101,12 @@ import { CourierLogo } from '@shared/components/courier-logo';
         <label class="agree" [class.on]="agreed()"><input type="checkbox" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
           <span>I confirm the details are correct and the contents are allowed for shipping.</span></label>
         <ul class="trust">
-          <li><ecb-icon name="verified_user" /> The price is final</li>
+          @if (showAmounts()) { <li><ecb-icon name="verified_user" /> The price is final</li> }
           <li><ecb-icon name="refresh" /> Safe to retry: never booked twice</li>
         </ul>
         <div class="actions">
           <button class="btn btn--primary btn--cta" type="button" (click)="confirm()" [disabled]="!agreed() || submitting() || expired()">
-            {{ submitting() ? 'Booking…' : 'Book for ' + (o.totalAmount | currency: o.currency : 'symbol' : '1.2-2') }} <ecb-icon name="arrow_forward" />
+            {{ submitting() ? 'Booking…' : showAmounts() ? 'Book for ' + (o.totalAmount | currency: o.currency : 'symbol' : '1.2-2') : 'Book shipment' }} <ecb-icon name="arrow_forward" />
           </button>
         </div>
         @if (expired()) { <p class="alert alert--warn">These rates have expired. Go back and refresh them.</p> }
@@ -152,6 +155,8 @@ import { CourierLogo } from '@shared/components/courier-logo';
   `]
 })
 export class ConfirmBooking implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   readonly quoteId = input.required<string>();
   readonly optionId = input.required<string>();
   private readonly portal = inject(PortalService);

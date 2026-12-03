@@ -26,7 +26,7 @@ interface NavItem { path: string; label: string; icon: string; }
         </a>
         <p class="heading">Shipping</p>
         <nav>
-          @for (item of nav; track item.path) {
+          @for (item of nav(); track item.path) {
             <a [routerLink]="item.path" routerLinkActive="active" (click)="drawer.set(false)" [attr.title]="item.label">
               <ecb-icon [name]="item.icon" /><span class="label">{{ item.label }}</span>
             </a>
@@ -120,7 +120,7 @@ export class PortalLayout {
   protected readonly drawer = signal(false);
   protected readonly initials = computed(() => initialsOf(this.config().companyName, 2) || 'OC');
   protected readonly userInitials = computed(() => initialsOf(this.customer.name(), 2) || '·');
-  protected readonly nav: NavItem[] = [
+  private readonly allNav: NavItem[] = [
     { path: '/dashboard', label: 'Dashboard', icon: 'space_dashboard' },
     { path: '/rates', label: 'Rate calculator', icon: 'calculate' },
     { path: '/book', label: 'Book shipment', icon: 'add_box' },
@@ -136,6 +136,9 @@ export class PortalLayout {
     { path: '/developer', label: 'Developer API', icon: 'key' },
     { path: '/profile', label: 'Profile', icon: 'storefront' }
   ];
+  /** A Credit customer sees no money: no Wallet or Invoices. */
+  protected readonly nav = computed(() => this.customer.showAmounts() ? this.allNav
+    : this.allNav.filter((n) => n.path !== '/wallet' && n.path !== '/invoices'));
 
   constructor() {
     this.logos.load();

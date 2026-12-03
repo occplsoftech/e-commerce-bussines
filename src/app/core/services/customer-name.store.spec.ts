@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
-import { CustomerNameStore } from './customer-name.store';
+import { CustomerNameStore, amountsPageGuard } from './customer-name.store';
+import { Router, provideRouter } from '@angular/router';
+import { Observable, firstValueFrom } from 'rxjs';
 import { PortalService } from './portal.service';
 
 describe('CustomerNameStore', () => {
@@ -41,5 +43,27 @@ describe('CustomerNameStore', () => {
     const b = make('x@y.test', { contactPerson: 'A', website: 'javascript:alert(1)' });
     b.load();
     expect(b.website()).toBeNull();
+  });
+
+  it('shows amounts by default and hides them for a Credit customer', () => {
+    const paid = make('x@y.test', { contactPerson: 'A', defaultPaymentMode: 'PAID' });
+    expect(paid.showAmounts()).toBe(true);
+    paid.load();
+    expect(paid.showAmounts()).toBe(true);
+    TestBed.resetTestingModule();
+    const credit = make('x@y.test', { contactPerson: 'A', defaultPaymentMode: 'CREDIT' });
+    credit.load();
+    expect(credit.showAmounts()).toBe(false);
+  });
+
+  it('keeps a Credit customer off the wallet and invoices pages', async () => {
+    const guard = async (mode: string) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: PortalService, useValue: { profile: () => of({ defaultPaymentMode: mode }) } }] });
+      const out = await firstValueFrom(TestBed.runInInjectionContext(() => amountsPageGuard({} as never, [])) as Observable<unknown>);
+      return out === true ? true : TestBed.inject(Router).serializeUrl(out as never);
+    };
+    expect(await guard('PAID')).toBe(true);
+    expect(await guard('CREDIT')).toBe('/dashboard');
   });
 });

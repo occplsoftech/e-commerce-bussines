@@ -13,6 +13,7 @@ import { PincodeInfo, RateOption, RateQuote } from '@core/models/portal.model';
 import { minChargeNote } from '@shared/utils/rate-note';
 import { BookingDraftService } from '@features/booking/booking-draft.service';
 import { TransportModePipe } from '@features/booking/transport-mode.pipe';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { pincodeValidator, positiveNumber, wholeNumber } from '@features/booking/booking-validators';
 
 type Lookup = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; text: string } | { state: 'bad'; text: string };
@@ -105,7 +106,7 @@ type Lookup = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; text: st
           </div>
           <label class="sort">Sort
             <select [value]="sort()" (change)="sort.set($any($event.target).value)" aria-label="Sort rates">
-              <option value="price">Lowest price</option>
+              @if (showAmounts()) { <option value="price">Lowest price</option> }
               <option value="fastest">Fastest delivery</option>
               <option value="name">Courier name</option>
             </select>
@@ -127,13 +128,14 @@ type Lookup = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; text: st
         <div class="grid">
           @for (o of shown(); track $index) {
             <article class="rate">
-              @if (o === cheapest()) { <span class="lowest">↓ Lowest</span> }
+              @if (showAmounts() && o === cheapest()) { <span class="lowest">↓ Lowest</span> }
               <ecb-courier-logo [code]="o.providerCode" [name]="o.providerName" style="--logo-size:2.75rem" />
               <h2>{{ o.providerName }}</h2>
               <p class="rate__svc">{{ o.serviceName }}{{ o.transportMode ? ' · ' + (o.transportMode | titlecaseMode) : '' }}@if (o.etaMinDays) { · {{ o.etaMinDays }}{{ o.etaMaxDays && o.etaMaxDays !== o.etaMinDays ? '–' + o.etaMaxDays : '' }} days }</p>
-              <strong class="rate__price">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</strong>
+              @if (showAmounts()) { <strong class="rate__price">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</strong> }
               @if (minNote(o); as note) { <small class="rate__note">ℹ {{ note }}</small> }
-              @if (o.chargeableWeightKg) { <small>{{ o.totalAmount / o.chargeableWeightKg | currency: o.currency : 'symbol' : '1.2-2' }} / kg · {{ o.chargeableWeightKg | number: '1.0-3' }} kg chargeable</small> }
+              @if (o.chargeableWeightKg) { <small>@if (showAmounts()) { {{ o.totalAmount / o.chargeableWeightKg | currency: o.currency : 'symbol' : '1.2-2' }} / kg · }{{ o.chargeableWeightKg | number: '1.0-3' }} kg chargeable</small> }
+              @if (showAmounts()) {
               <details class="rate__breakup">
                 <summary>View breakup →</summary>
                 <table>
@@ -143,6 +145,7 @@ type Lookup = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; text: st
                   </tbody>
                 </table>
               </details>
+              }
               <button class="book" type="button" (click)="book()">Book</button>
             </article>
           }
@@ -210,6 +213,8 @@ type Lookup = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; text: st
   `]
 })
 export class RateCalculator {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   protected minNote(o: RateOption): string | null { const q = this.quote(); return o.note || minChargeNote(o, q?.actualWeightKg, q?.volumetricWeightKg); }
 
   private readonly fb = inject(FormBuilder);
@@ -258,7 +263,8 @@ export class RateCalculator {
   });
   readonly shown = computed(() => {
     const list = (this.quote()?.options ?? []).filter((o) => !this.mode() || (o.transportMode ?? 'OTHER') === this.mode());
-    const by = this.sort();
+    // without prices (Credit customer) there is no price order: fastest first
+    const by = !this.showAmounts() && this.sort() === 'price' ? 'fastest' : this.sort();
     return [...list].sort((a, b) => by === 'name' ? a.providerName.localeCompare(b.providerName)
       : by === 'fastest' ? (a.etaMinDays ?? 99) - (b.etaMinDays ?? 99) || a.totalAmount - b.totalAmount
       : a.totalAmount - b.totalAmount);

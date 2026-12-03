@@ -77,11 +77,13 @@ const PERIOD_KEY = 'ecb.dashboard.period';
           <ecb-icon name="inventory_2" class="kpi__icon" />
           <div><div class="kpi__value num-tabular">{{ data() ? data()!.shipments : '—' }}</div><div class="kpi__label">Shipments booked</div></div>
         </article>
+        @if (showAmounts()) {
         <article class="kpi" style="--c:var(--occpl-color-sky)">
           <ecb-icon name="payments" class="kpi__icon" />
           <div><div class="kpi__value num-tabular">{{ data() ? (data()!.spend | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</div>
             <div class="kpi__label">Spend@if (data()?.shipments) { · avg {{ data()!.averageSpend | currency: 'INR' : 'symbol' : '1.0-0' }} }</div></div>
         </article>
+        }
         <article class="kpi" style="--c:var(--occpl-color-success)">
           <ecb-icon name="schedule" class="kpi__icon" />
           <div><div class="kpi__value num-tabular">{{ data()?.onTimePercent != null ? data()!.onTimePercent + '%' : '—' }}</div>
@@ -94,6 +96,7 @@ const PERIOD_KEY = 'ecb.dashboard.period';
       </div>
 
       <div class="charts">
+        @if (showAmounts()) {
         <article class="app-card chart">
           <h2 class="text-h2">Spend {{ period() === 'LAST_90_DAYS' ? 'per week' : 'per day' }}</h2>
           @if (data(); as d) {
@@ -101,6 +104,7 @@ const PERIOD_KEY = 'ecb.dashboard.period';
             @else { <ecb-spend-chart [data]="d.spendSeries" [weekly]="period() === 'LAST_90_DAYS'" ariaLabel="Spend over time" /> }
           } @else { <p class="text-caption">Loading…</p> }
         </article>
+        }
         <article class="app-card chart">
           <h2 class="text-h2">Where your parcels are</h2>
           @if (data()) { <ecb-bar-chart [data]="stages()" ariaLabel="Shipments by stage" /> } @else { <p class="text-caption">Loading…</p> }
@@ -112,14 +116,16 @@ const PERIOD_KEY = 'ecb.dashboard.period';
           <div class="recent__head"><h2 class="text-h2">Couriers you used</h2></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Courier</th><th class="num">Shipments</th><th class="num">Spend</th><th>Share of spend</th><th class="num">On time</th></tr></thead>
+              <thead><tr><th>Courier</th><th class="num">Shipments</th>@if (showAmounts()) { <th class="num">Spend</th><th>Share of spend</th> }<th class="num">On time</th></tr></thead>
               <tbody>
                 @for (c of data()!.couriers; track c.providerCode) {
                   <tr>
                     <td><strong>{{ c.providerName }}</strong></td>
                     <td class="num num-tabular">{{ c.shipments }}</td>
-                    <td class="num num-tabular">{{ c.spend | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
-                    <td><span class="share"><span [style.width.%]="share(c.spend)"></span></span> <span class="text-caption">{{ share(c.spend) }}%</span></td>
+                    @if (showAmounts()) {
+                      <td class="num num-tabular">{{ c.spend | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+                      <td><span class="share"><span [style.width.%]="share(c.spend)"></span></span> <span class="text-caption">{{ share(c.spend) }}%</span></td>
+                    }
                     <td class="num num-tabular">{{ c.onTimePercent != null ? c.onTimePercent + '%' : '—' }}</td>
                   </tr>
                 }
@@ -175,7 +181,7 @@ const PERIOD_KEY = 'ecb.dashboard.period';
         } @else {
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Tracking no.</th><th>Booked</th><th>Courier</th><th>Recipient</th><th class="num">Price</th><th>Status</th></tr></thead>
+              <thead><tr><th>Tracking no.</th><th>Booked</th><th>Courier</th><th>Recipient</th>@if (showAmounts()) { <th class="num">Price</th> }<th>Status</th></tr></thead>
               <tbody>
                 @for (b of recent()!; track b.bookingId) {
                   <tr>
@@ -183,7 +189,7 @@ const PERIOD_KEY = 'ecb.dashboard.period';
                     <td>{{ (b.bookedAt || b.createdAt) | date: 'mediumDate' }}</td>
                     <td>{{ b.providerName }}</td>
                     <td>{{ b.deliveryName || '—' }}@if (b.deliveryCity) { <span class="text-caption"> · {{ b.deliveryCity }}</span> }</td>
-                    <td class="num num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</td>
+                    @if (showAmounts()) { <td class="num num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</td> }
                     <td><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span></td>
                   </tr>
                 }
@@ -255,6 +261,8 @@ const PERIOD_KEY = 'ecb.dashboard.period';
   `]
 })
 export class Dashboard implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   protected readonly customer = inject(CustomerNameStore);
   private readonly portal = inject(PortalService);
   protected readonly kyc = inject(KycService);
