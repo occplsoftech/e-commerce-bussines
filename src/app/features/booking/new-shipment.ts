@@ -147,6 +147,14 @@ function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
               </div>
             }
           </div>
+
+          @if (!returnOf()) {
+            <label class="install">
+              <input type="checkbox" [formControl]="form.controls.installationRequired" />
+              <span><strong>Installation required</strong>
+                <small>Our delivery person installs it at delivery. Offered by OCCPL Network only; the installation charge is added once it is done.</small></span>
+            </label>
+          }
         </fieldset>
 
         @if (sameAddress()) { <p class="alert alert--error" role="alert">Pickup and delivery address cannot be the same. Enter the address the parcel is going to.</p> }
@@ -163,6 +171,10 @@ function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
   `,
   styles: [`
     .codfield { margin-top:12px; max-width:360px; }
+    .install { display:flex; gap:10px; align-items:flex-start; margin-top:16px; padding:12px 14px; border:1px solid var(--surface-border); border-radius:var(--occpl-radius-md); cursor:pointer; font:400 14px var(--font-sans); }
+    .install input { margin-top:3px; width:16px; height:16px; flex:none; }
+    .install span { display:flex; flex-direction:column; gap:2px; }
+    .install small { font:400 12px var(--font-sans); color:var(--content-muted); }
     .form { display:flex; flex-direction:column; gap:20px; }
     .parties { align-items:start; }
     .pkg { border:1px solid var(--surface-border); border-top:4px solid var(--occpl-color-primary); padding:22px 22px 26px; margin:0; display:flex; flex-direction:column; gap:18px; min-width:0; }
@@ -233,7 +245,8 @@ export class NewShipment implements OnInit {
       declaredValue: this.fb.control<number | null>(null, [Validators.required, positiveNumber(10_000_000, 2)]),
       paymentMode: this.fb.nonNullable.control<'PREPAID' | 'COD' | 'TOPAY'>('PREPAID'),
       codAmount: this.fb.control<number | null>(null, [positiveNumber(10_000_000, 2)])
-    })
+    }),
+    installationRequired: this.fb.nonNullable.control(false)
   }, { validators: differentAddresses });
 
   /** The form as it is being filled in, for the route banner and the volumetric hint. */
@@ -398,7 +411,8 @@ export class NewShipment implements OnInit {
       delivery: { ...v.delivery, phone: normaliseMobile(v.delivery.phone) },
       package: packageOf(this.returnOf() ? { ...v.package, paymentMode: 'PREPAID' } : v.package),
       returnOfBookingId: this.returnOf(),
-      orderId: this.orderId()
+      orderId: this.orderId(),
+      installationRequired: !this.returnOf() && v.installationRequired
     };
     this.drafts.save(draft);
     this.comparing.set(true);

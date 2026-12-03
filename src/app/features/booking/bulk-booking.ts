@@ -43,7 +43,7 @@ const LABEL_LOADS_AT_ONCE = 6;
           <ecb-icon name="upload" />
           <p><strong>Choose your filled .xlsx file</strong></p>
           <p class="text-caption">Up to 100 shipments. Use the template as it is: do not rename or remove its columns.</p>
-          <input #f type="file" [accept]="accept" hidden (change)="pick(f.files)" />
+          <input #f type="file" [accept]="accept" hidden (change)="pick(f)" />
           <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="f.click()">{{ busy() ? 'Checking…' : (preview() ? 'Choose another file' : 'Choose file') }}</button>
         </article>
       }
@@ -92,7 +92,7 @@ const LABEL_LOADS_AT_ONCE = 6;
                 </div>
                 <div class="actions">
                   <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="recheck(editing()!)">{{ busy() ? 'Checking…' : 'Save and re-check' }}</button>
-                  <button type="button" class="btn btn--ghost" (click)="editing.set(null)">Cancel</button>
+                  <button type="button" class="btn btn--ghost" (click)="closeEditor()">Cancel</button>
                 </div>
               </section>
             }
@@ -204,10 +204,13 @@ export class BulkBooking {
     });
   }
 
-  protected pick(files: FileList | null): void {
-    const file = files?.[0];
+  /** Reads the chosen file, then clears the input so choosing the same (corrected) file again still fires a change. */
+  protected pick(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
     this.error.set('');
+    this.closeEditor();
     if (!file.name.toLowerCase().endsWith('.xlsx')) { this.error.set('Choose an Excel (.xlsx) file.'); return; }
     if (file.size > MAX_BYTES) { this.error.set('The file is larger than 5 MB.'); return; }
     this.busy.set(true);
@@ -223,7 +226,7 @@ export class BulkBooking {
   }
 
   protected edit(r: BulkRow): void {
-    if (this.editing() === r.row) { this.editing.set(null); return; }
+    if (this.editing() === r.row) { this.closeEditor(); return; }
     this.draft.set({ ...r.fields });
     this.editing.set(r.row);
   }
@@ -241,15 +244,22 @@ export class BulkBooking {
           const rows = p.rows.map((r) => (r.row === rowNo ? fresh : r));
           const ok = rows.filter((r) => r.ok);
           this.preview.set({ rows, okCount: ok.length, errorCount: rows.length - ok.length, okTotal: ok.reduce((s, r) => s + (r.total ?? 0), 0) });
+          const was = p.rows.find((r) => r.row === rowNo);
           const next = new Set(this.picked());
-          if (fresh.ok) next.add(rowNo); else next.delete(rowNo);
+          // a fixed row is ticked; a row that was already fine keeps the customer's own tick or untick
+          if (!fresh.ok) next.delete(rowNo); else if (!was?.ok) next.add(rowNo);
           this.picked.set(next);
         }
         this.busy.set(false);
-        if (fresh.ok) this.editing.set(null);
+        if (fresh.ok) this.closeEditor();
       },
       error: (e) => { this.busy.set(false); void errorMessage(e, 'The row could not be checked.').then((m) => this.error.set(m)); }
     });
+  }
+
+  protected closeEditor(): void {
+    this.editing.set(null);
+    this.draft.set({});
   }
 
   protected toggle(row: number): void {
@@ -324,6 +334,7 @@ export class BulkBooking {
     this.results.set(null);
     this.preview.set(null);
     this.picked.set(new Set());
+    this.closeEditor();
     this.error.set('');
   }
 }
