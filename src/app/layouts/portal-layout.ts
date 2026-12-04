@@ -64,14 +64,14 @@ interface NavItem { path: string; label: string; icon: string; }
     .side { position:sticky; top:16px; align-self:flex-start; width:var(--nav-w); flex:none; height:calc(100vh - 32px);
       display:flex; flex-direction:column; gap:8px; padding:20px 14px; border-radius:28px; overflow:hidden auto;
       background:var(--occpl-gradient-brand); color:#fff; box-shadow:var(--occpl-shadow-md); transition:width .2s ease; z-index:30; }
-    .brand { display:flex; align-items:center; gap:12px; padding:4px 6px 16px; color:#fff; text-decoration:none; font:700 1.05rem var(--font-sans); }
+    .brand { display:flex; align-items:center; gap:12px; padding:4px 6px 16px; color:#fff; text-decoration:none; font:700 calc(1.05rem + 3px) var(--font-sans); }
     .mark { display:grid; place-items:center; flex:none; width:2.4rem; height:2.4rem; border-radius:50%; background:#fff;
-      color:var(--occpl-color-primary-strong); font:800 .8rem var(--font-sans); letter-spacing:.02em; }
+      color:var(--occpl-color-primary-strong); font:800 calc(.8rem + 3px) var(--font-sans); letter-spacing:.02em; }
     .name, .label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .heading { margin:8px 10px 2px; font:600 .72rem var(--font-sans); letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+    .heading { margin:8px 10px 2px; font:600 calc(.72rem + 3px) var(--font-sans); letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
     nav { display:flex; flex-direction:column; gap:4px; }
     nav a { display:flex; align-items:center; gap:12px; min-height:2.75rem; padding:0 14px; border-radius:999px;
-      color:rgb(255 255 255 / 88%); text-decoration:none; font:600 .95rem var(--font-sans); }
+      color:rgb(255 255 255 / 88%); text-decoration:none; font:600 calc(.95rem + 3px) var(--font-sans); }
     nav a:hover { background:rgb(255 255 255 / 14%); color:#fff; }
     nav a.active { background:#fff; color:var(--occpl-color-primary-strong); box-shadow:0 4px 14px rgb(0 0 0 / 18%); }
     .collapsed .name, .collapsed .label, .collapsed .heading { display:none; }
@@ -84,11 +84,11 @@ interface NavItem { path: string; label: string; icon: string; }
       border:1px solid var(--surface-border); border-bottom:3px solid var(--occpl-color-primary); box-shadow:var(--occpl-shadow-sm); }
     .spacer { flex:1; }
     .icon-btn { display:grid; place-items:center; width:2.5rem; height:2.5rem; border:1px solid transparent; border-radius:12px;
-      background:transparent; color:var(--content-fg); cursor:pointer; font-size:1.1rem; }
+      background:transparent; color:var(--content-fg); cursor:pointer; font-size:calc(1.1rem + 3px); }
     .icon-btn:hover { background:var(--occpl-color-info-surface); }
-    .who { display:flex; align-items:center; gap:10px; font:600 .9rem var(--font-sans); }
+    .who { display:flex; align-items:center; gap:10px; font:600 calc(.9rem + 3px) var(--font-sans); }
     .avatar { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:999px; background:var(--occpl-gradient-button);
-      color:#fff; font:700 .8rem var(--font-sans); }
+      color:#fff; font:700 calc(.8rem + 3px) var(--font-sans); }
     .brand-logo { width:2.25rem; height:2.25rem; border-radius:10px; object-fit:contain; background:#fff; border:1px solid var(--surface-border); padding:2px; }
     .signout { min-height:2.25rem; padding:0 16px; }
     .content { width:100%; max-width:var(--occpl-content-max-width); margin:0 auto; padding:4px 4px 24px; }

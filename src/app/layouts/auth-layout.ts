@@ -36,17 +36,17 @@ import { RuntimeConfigService } from '@core/config/runtime-config.service';
     .auth { min-height:100vh; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:16px; padding:16px; }
     .auth__brand { display:flex; flex-direction:column; justify-content:space-between; gap:32px; padding:48px; border-radius:28px;
       color:#fff; background:var(--occpl-gradient-brand); box-shadow:var(--occpl-shadow-md); }
-    .auth__logo { display:flex; align-items:center; gap:12px; font:700 1.1rem var(--font-sans); }
+    .auth__logo { display:flex; align-items:center; gap:12px; font:700 calc(1.1rem + 3px) var(--font-sans); }
     .mark { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; background:#fff;
-      color:var(--occpl-color-primary-strong); font:800 .8rem var(--font-sans); }
-    h2 { font:700 2.25rem/1.15 var(--font-display); margin:0 0 12px; letter-spacing:-.02em; }
-    p { font:400 1.05rem/1.6 var(--font-sans); opacity:.88; margin:0; max-width:440px; }
-    ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:14px; font:500 1rem var(--font-sans); }
+      color:var(--occpl-color-primary-strong); font:800 calc(.8rem + 3px) var(--font-sans); }
+    h2 { font:700 calc(2.25rem + 3px)/1.15 var(--font-display); margin:0 0 12px; letter-spacing:-.02em; }
+    p { font:400 calc(1.05rem + 3px)/1.6 var(--font-sans); opacity:.88; margin:0; max-width:440px; }
+    ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:14px; font:500 calc(1rem + 3px) var(--font-sans); }
     li { display:flex; align-items:center; gap:12px; }
     li ecb-icon { padding:8px; box-sizing:content-box; border-radius:12px; background:rgb(255 255 255 / 16%); }
     .auth__main { position:relative; display:grid; place-items:center; padding:32px 16px; }
     .theme { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:2.5rem; height:2.5rem; border-radius:12px;
-      border:1px solid var(--surface-border); background:var(--occpl-color-surface-glass); color:var(--content-fg); cursor:pointer; font-size:1.1rem; }
+      border:1px solid var(--surface-border); background:var(--occpl-color-surface-glass); color:var(--content-fg); cursor:pointer; font-size:calc(1.1rem + 3px); }
     .theme:hover { background:var(--occpl-color-info-surface); }
     @media (max-width: 56rem) { .auth { grid-template-columns: minmax(0,1fr); } .auth__brand { display:none; } }
   `]

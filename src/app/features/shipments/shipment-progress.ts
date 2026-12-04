@@ -144,17 +144,17 @@ function pending(stages: (keyof typeof META)[]): ProgressStep[] {
     .step--done::before, .step--current::before { background:var(--success) !important; }
     .step--bad::before { background:var(--danger) !important; }
     .step--warn::before { background:var(--warning) !important; }
-    .dot { position:relative; z-index:1; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; font-size:20px;
+    .dot { position:relative; z-index:1; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; font-size:23px;
       background:var(--surface-muted); color:var(--content-muted); border:2px solid var(--surface-border); }
     .step--done .dot { background:var(--success-bg); color:var(--success); border-color:var(--success); }
     .step--current .dot { background:var(--occpl-gradient-button); color:#fff; border-color:transparent;
       box-shadow:0 0 0 5px color-mix(in srgb, var(--brand-500) 20%, transparent); }
     .step--bad .dot { background:var(--danger-bg); color:var(--danger); border-color:var(--danger); }
     .step--warn .dot { background:var(--warning-bg); color:var(--warning); border-color:var(--warning); }
-    .label { font:700 13px var(--font-sans); color:var(--content-fg); }
+    .label { font:700 16px var(--font-sans); color:var(--content-fg); }
     .step--todo .label { color:var(--content-muted); font-weight:600; }
     .step--bad .label { color:var(--danger); } .step--current .label { color:var(--brand-700); }
-    .at { font:500 12px var(--font-sans); color:var(--content-muted); }
+    .at { font:500 15px var(--font-sans); color:var(--content-muted); }
     @media (max-width: 640px) {
       .flow { flex-direction:column; gap:0; }
       .step { flex-direction:row; text-align:left; gap:12px; padding-bottom:18px; align-items:center; flex-wrap:wrap; }

@@ -277,41 +277,41 @@ function isoDate(days: number): string {
     </section>
   `,
   styles: [`
-    .back { display:inline-flex; align-items:center; gap:4px; font:600 13px var(--font-sans); color:var(--content-muted); text-decoration:none; }
+    .back { display:inline-flex; align-items:center; gap:4px; font:600 16px var(--font-sans); color:var(--content-muted); text-decoration:none; }
     .prov { display:flex; align-items:center; gap:12px; margin:0; }
-    .back ecb-icon { font-size:18px; }
+    .back ecb-icon { font-size:21px; }
     .awb { margin-left:12px; font:600 .5em ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--content-muted); vertical-align:middle; }
     .progress { margin-bottom:0; }
     .cod-state { color:var(--content-muted); }
-    .pod__who { margin:0; font:500 14px var(--font-sans); }
+    .pod__who { margin:0; font:500 17px var(--font-sans); }
     .pod__imgs { display:flex; gap:12px; flex-wrap:wrap; }
-    .pod__imgs a { display:flex; flex-direction:column; gap:4px; align-items:center; text-decoration:none; color:var(--content-muted); font:500 12px var(--font-sans); }
+    .pod__imgs a { display:flex; flex-direction:column; gap:4px; align-items:center; text-decoration:none; color:var(--content-muted); font:500 15px var(--font-sans); }
     .pod__imgs img { width:140px; height:140px; object-fit:cover; border-radius:10px; border:1px solid var(--surface-border); background:#fff; }
     .issuebox { border:1px solid var(--danger, #b3123a); }
     .issuebox--done { border-color:var(--surface-border); }
-    .issue__why { margin:0; font:500 14px var(--font-sans); }
+    .issue__why { margin:0; font:500 17px var(--font-sans); }
     .field--wide { max-width:none; }
-    .field textarea { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 14px var(--font-sans); resize:vertical; }
-    .pickup__now { margin:0; font:500 15px var(--font-sans); }
+    .field textarea { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 17px var(--font-sans); resize:vertical; }
+    .pickup__now { margin:0; font:500 18px var(--font-sans); }
     .pickup__form { display:flex; gap:12px; flex-wrap:wrap; }
-    .pickup__form select { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 14px var(--font-sans); }
+    .pickup__form select { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 17px var(--font-sans); }
     .cancelbox { border:1px solid var(--occpl-color-primary); }
     .cancelbox__actions { display:flex; gap:10px; flex-wrap:wrap; }
-    .field { display:flex; flex-direction:column; gap:4px; font:500 13px var(--font-sans); max-width:420px; }
-    .field input { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 14px var(--font-sans); }
+    .field { display:flex; flex-direction:column; gap:4px; font:500 16px var(--font-sans); max-width:420px; }
+    .field input { padding:10px 12px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 17px var(--font-sans); }
     .layout { display:grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap:16px; align-items:start; }
     .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
     .box { padding:20px; display:flex; flex-direction:column; gap:12px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     h2, h3 { margin:0; }
     .facts { margin:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:12px 16px; }
-    dt { font:600 12px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
-    dd { margin:4px 0 0; font:500 14px var(--font-sans); overflow-wrap:anywhere; }
+    dt { font:600 15px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
+    dd { margin:4px 0 0; font:500 17px var(--font-sans); overflow-wrap:anywhere; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .small { font-size:12px; }
+    .small { font-size:15px; }
     .parties { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .parties p { margin:4px 0 0; font:400 14px/1.5 var(--font-sans); overflow-wrap:anywhere; white-space:pre-line; }
-    .charges { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
+    .parties p { margin:4px 0 0; font:400 17px/1.5 var(--font-sans); overflow-wrap:anywhere; white-space:pre-line; }
+    .charges { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
     .charges td { padding:6px 0; border-bottom:1px solid var(--surface-border); }
     .charges .total td { font-weight:700; border-bottom:0; }
     .num { text-align:right; }
@@ -340,10 +340,10 @@ export class BookingDetail implements OnInit {
     const party = (p: BookingParty | null | undefined) => p ? `${esc(p.name)}<br>${esc(p.phone)}<br>${esc(p.address)}<br>${esc([p.city, p.pincode].filter(Boolean).join(' '))}` : '—';
     const img = (url: string | null, label: string) => url ? `<figure><img src="${esc(url)}" alt="${label}"><figcaption>${label}</figcaption></figure>` : '';
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>POD ${esc(b.trackingNumber || pod.shipmentNumber)}</title>
-<style>body{font:14px/1.5 Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 4px}.muted{color:#555}
+<style>body{font:14px/1.5 Arial,sans-serif;color:#111;margin:24px}h1{font-size:23px;margin:0 0 4px}.muted{color:#555}
 table{width:100%;border-collapse:collapse;margin:16px 0}td{border:1px solid #bbb;padding:8px 10px;vertical-align:top;width:50%}
-th{text-align:left;font-size:12px;text-transform:uppercase;color:#555;padding:4px 0}.imgs{display:flex;gap:16px}
-figure{margin:0}img{width:260px;height:260px;object-fit:contain;border:1px solid #bbb}figcaption{font-size:12px;color:#555}
+th{text-align:left;font-size:15px;text-transform:uppercase;color:#555;padding:4px 0}.imgs{display:flex;gap:16px}
+figure{margin:0}img{width:260px;height:260px;object-fit:contain;border:1px solid #bbb}figcaption{font-size:15px;color:#555}
 @page{size:A4;margin:14mm}</style></head><body>
 <h1>Proof of delivery</h1><div class="muted">${esc(this.runtime().companyName)}</div>
 <table><tr><td><b>AWB / Tracking no.</b><br>${esc(b.trackingNumber || pod.trackingNumber || '—')}</td><td><b>Shipment no.</b><br>${esc(pod.shipmentNumber || '—')}</td></tr>

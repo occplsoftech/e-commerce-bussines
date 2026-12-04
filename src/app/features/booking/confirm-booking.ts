@@ -119,38 +119,38 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .cols { align-items:start; }
     .ticket { padding:0; overflow:hidden; display:flex; flex-direction:column; }
     .ticket__head { display:flex; align-items:center; gap:14px; padding:18px 22px; background:var(--occpl-color-neutral-surface); border-bottom:2px dashed var(--surface-border); }
-    .ticket__name { font:700 1.15rem var(--font-display); }
-    .ticket table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); margin:6px 0; }
+    .ticket__name { font:700 calc(1.15rem + 3px) var(--font-display); }
+    .ticket table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); margin:6px 0; }
     .ticket td { padding:9px 22px; border-bottom:1px solid var(--surface-border); }
     .ticket tr:last-child td { border-bottom:0; }
     .amt { text-align:right; }
     .ticket__total { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; color:#fff; background:var(--occpl-gradient-brand); }
-    .ticket__total span { font:600 .85rem var(--font-sans); letter-spacing:.08em; text-transform:uppercase; opacity:.9; }
-    .ticket__total strong { font:800 1.9rem var(--font-display); }
-    .note { margin:0; padding:14px 22px; display:flex; gap:10px; align-items:flex-start; background:var(--occpl-color-info-surface); color:var(--occpl-color-accent); font:500 .85rem/1.5 var(--font-sans); }
+    .ticket__total span { font:600 calc(.85rem + 3px) var(--font-sans); letter-spacing:.08em; text-transform:uppercase; opacity:.9; }
+    .ticket__total strong { font:800 calc(1.9rem + 3px) var(--font-display); }
+    .note { margin:0; padding:14px 22px; display:flex; gap:10px; align-items:flex-start; background:var(--occpl-color-info-surface); color:var(--occpl-color-accent); font:500 calc(.85rem + 3px)/1.5 var(--font-sans); }
     .ship { padding:22px; display:flex; flex-direction:column; gap:16px; }
     .ship h2 { margin:0; }
     .tl { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0; }
     .tl li { position:relative; display:flex; gap:14px; padding-bottom:22px; }
     .tl li:last-child { padding-bottom:0; }
     .tl li:not(:last-child)::before { content:''; position:absolute; left:1.15rem; top:2.4rem; bottom:.2rem; border-left:3px dotted var(--surface-border); }
-    .tl__dot { display:grid; place-items:center; flex:none; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--occpl-color-teal); color:#fff; font-size:1.1rem; }
+    .tl__dot { display:grid; place-items:center; flex:none; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--occpl-color-teal); color:#fff; font-size:calc(1.1rem + 3px); }
     .tl__dot--to { background:var(--occpl-color-accent); }
-    .tl__k { display:block; font:700 .72rem var(--font-sans); letter-spacing:.1em; text-transform:uppercase; color:var(--content-muted); }
-    .ph { display:inline-flex; align-items:center; gap:4px; font:500 .85rem var(--font-sans); color:var(--content-muted); margin-left:6px; }
-    .adr { font:400 .9rem/1.5 var(--font-sans); overflow-wrap:anywhere; }
+    .tl__k { display:block; font:700 calc(.72rem + 3px) var(--font-sans); letter-spacing:.1em; text-transform:uppercase; color:var(--content-muted); }
+    .ph { display:inline-flex; align-items:center; gap:4px; font:500 calc(.85rem + 3px) var(--font-sans); color:var(--content-muted); margin-left:6px; }
+    .adr { font:400 calc(.9rem + 3px)/1.5 var(--font-sans); overflow-wrap:anywhere; }
     .facts { list-style:none; margin:0; padding:14px 0 0; border-top:1px solid var(--surface-border); display:flex; flex-wrap:wrap; gap:8px; }
-    .facts li { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--occpl-color-neutral-surface); font:600 .82rem var(--font-sans); }
-    .paynote { margin:0; display:flex; gap:10px; align-items:center; padding:12px 16px; border-radius:var(--r-card); background:var(--occpl-color-info-surface); color:var(--occpl-color-accent); font:500 .88rem/1.4 var(--font-sans); }
+    .facts li { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--occpl-color-neutral-surface); font:600 calc(.82rem + 3px) var(--font-sans); }
+    .paynote { margin:0; display:flex; gap:10px; align-items:center; padding:12px 16px; border-radius:var(--r-card); background:var(--occpl-color-info-surface); color:var(--occpl-color-accent); font:500 calc(.88rem + 3px)/1.4 var(--font-sans); }
     .paynote--topay { background:var(--warning-bg, #fff4e0); color:var(--warning); }
-    .agree { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border:2px solid var(--surface-border); border-radius:var(--r-card); font:500 14px var(--font-sans); cursor:pointer; background:var(--surface); transition:border-color .15s, background .15s; }
+    .agree { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border:2px solid var(--surface-border); border-radius:var(--r-card); font:500 17px var(--font-sans); cursor:pointer; background:var(--surface); transition:border-color .15s, background .15s; }
     .agree.on { border-color:var(--success); background:var(--success-bg, #e3f6ec); }
     .agree input { margin-top:3px; accent-color:var(--occpl-color-primary); width:1.1rem; height:1.1rem; }
-    .trust { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; font:500 .8rem var(--font-sans); color:var(--content-muted); }
+    .trust { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; font:500 calc(.8rem + 3px) var(--font-sans); color:var(--content-muted); }
     .trust li { display:inline-flex; align-items:center; gap:6px; }
     .trust ecb-icon { color:var(--success); }
     .actions { display:flex; justify-content:flex-end; }
-    .btn--cta { padding-inline:2.2rem; font-size:1.05rem; box-shadow:0 10px 24px rgb(214 31 69 / 30%); }
+    .btn--cta { padding-inline:2.2rem; font-size:calc(1.05rem + 3px); box-shadow:0 10px 24px rgb(214 31 69 / 30%); }
     @media (max-width: 560px) { .actions .btn { width:100%; } }
   `]
 })

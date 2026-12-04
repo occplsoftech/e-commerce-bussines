@@ -97,12 +97,12 @@ import { errorMessage } from '@shared/utils/http-error';
     h2 { margin:0; }
     .actions { display:flex; justify-content:flex-end; gap:8px; }
     .pad { padding:20px; }
-    .empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 20px; text-align:center; color:var(--content-muted); font-size:2rem; }
-    .empty p { font-size:1rem; margin:0; }
+    .empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 20px; text-align:center; color:var(--content-muted); font-size:calc(2rem + 3px); }
+    .empty p { font-size:calc(1rem + 3px); margin:0; }
     .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
+    table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
     th, td { padding:12px 16px; text-align:left; border-bottom:1px solid var(--surface-border); }
-    th { font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; }
+    th { font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; }
     tbody tr:last-child td { border-bottom:0; }
     .end { text-align:right; }
   `]

@@ -41,14 +41,14 @@ import { TrackingTimeline, TimelineItem } from './tracking-timeline';
     </section>
   `,
   styles: [`
-    .back { display:inline-flex; align-items:center; gap:4px; font:600 13px var(--font-sans); color:var(--content-muted); text-decoration:none; }
-    .back ecb-icon { font-size:18px; }
+    .back { display:inline-flex; align-items:center; gap:4px; font:600 16px var(--font-sans); color:var(--content-muted); text-decoration:none; }
+    .back ecb-icon { font-size:21px; }
     .box { padding:20px; display:flex; flex-direction:column; gap:16px; max-width:760px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     h2 { margin:0; }
     .facts { margin:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:12px 16px; }
-    dt { font:600 12px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
-    dd { margin:4px 0 0; font:500 14px var(--font-sans); }
+    dt { font:600 15px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
+    dd { margin:4px 0 0; font:500 17px var(--font-sans); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   `]
 })

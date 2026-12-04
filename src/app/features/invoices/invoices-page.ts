@@ -132,23 +132,23 @@ const STATUS: Record<InvoiceRow['status'], { label: string; tone: string }> = {
   styles: [`
     :host { display:block; min-width:0; }
     .tabs { display:flex; gap:8px; margin:0 0 12px; }
-    .tabs button { border:1px solid var(--surface-border); background:var(--surface); border-radius:999px; padding:7px 14px; font:600 13px var(--font-sans); cursor:pointer; color:var(--content-fg); }
+    .tabs button { border:1px solid var(--surface-border); background:var(--surface); border-radius:999px; padding:7px 14px; font:600 16px var(--font-sans); cursor:pointer; color:var(--content-fg); }
     .tabs button.on { border-color:var(--occpl-color-primary); color:var(--occpl-color-primary-strong); }
     .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px; }
-    .stat { padding:14px 18px; } .stat .label { margin:0; font:600 12px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
-    .stat .amount { margin:4px 0 0; font:700 22px var(--font-sans); } .due { color:var(--danger, #b3123a); }
+    .stat { padding:14px 18px; } .stat .label { margin:0; font:600 15px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
+    .stat .amount { margin:4px 0 0; font:700 25px var(--font-sans); } .due { color:var(--danger, #b3123a); }
     .box { padding:18px 20px; display:flex; flex-direction:column; gap:12px; margin-bottom:12px; min-width:0; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; } h2, h3 { margin:0; }
-    .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
-    th { text-align:left; font:600 12px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; padding:0 10px 8px; white-space:nowrap; }
-    td { padding:9px 10px; border-top:1px solid var(--surface-border); } table.small td { font-size:13px; }
+    .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
+    th { text-align:left; font:600 15px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; padding:0 10px 8px; white-space:nowrap; }
+    td { padding:9px 10px; border-top:1px solid var(--surface-border); } table.small td { font-size:16px; }
     .num { text-align:right; } .mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
     tr.click { cursor:pointer; } tr.click:hover, tr.sel { background:color-mix(in srgb, var(--occpl-color-primary) 6%, transparent); }
     .empty { text-align:center; color:var(--content-muted); padding:18px; margin:0; }
     .pays { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px; }
     .export { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; padding:14px 18px; margin-bottom:12px; }
-    .export label { display:flex; flex-direction:column; gap:4px; font:500 12px var(--font-sans); color:var(--content-muted); }
-    .export input { padding:8px 10px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 14px var(--font-sans); }
+    .export label { display:flex; flex-direction:column; gap:4px; font:500 15px var(--font-sans); color:var(--content-muted); }
+    .export input { padding:8px 10px; border:1px solid var(--surface-border); border-radius:var(--r-field); background:var(--surface); color:inherit; font:400 17px var(--font-sans); }
   `]
 })
 export class InvoicesPage implements OnInit {
@@ -213,8 +213,8 @@ export class InvoicesPage implements OnInit {
       + `<td class="n">${inr(l.gst)}</td><td class="n">${inr(l.amount)}</td></tr>`).join('');
     const pays = d.payments.map((p) => `<li>${inr(p.amount)} on ${esc(p.paidOn ?? '')}${p.method ? ' · ' + esc(p.method) : ''}${p.reference ? ' · ' + esc(p.reference) : ''}</li>`).join('');
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${esc(i.invoiceNumber)}</title><style>
-body{font:13px/1.45 Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0}.muted{color:#555}table{width:100%;border-collapse:collapse;margin:14px 0}
-th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f3f3f3;font-size:12px}.n{text-align:right}.tot td{font-weight:700}@page{size:A4;margin:12mm}</style></head><body>
+body{font:13px/1.45 Arial,sans-serif;color:#111;margin:24px}h1{font-size:23px;margin:0}.muted{color:#555}table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f3f3f3;font-size:15px}.n{text-align:right}.tot td{font-weight:700}@page{size:A4;margin:12mm}</style></head><body>
 <h1>Tax invoice ${esc(i.invoiceNumber)}</h1><div class="muted">${esc(this.company())}</div>
 <p><b>Billed to:</b> ${esc(d.customerName ?? '')}<br><b>Date:</b> ${esc(i.invoiceDate)} &nbsp; <b>Period:</b> ${esc(i.periodFrom ?? '')} to ${esc(i.periodTo ?? '')}</p>
 <table><thead><tr><th>Shipment</th><th>Booked</th><th>Receiver</th><th>To</th><th class="n">Qty</th><th>Payment</th><th class="n">GST</th><th class="n">Amount</th></tr></thead>

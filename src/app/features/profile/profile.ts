@@ -41,9 +41,9 @@ import { AddressBook } from './address-book';
     .box { padding:20px; display:flex; flex-direction:column; gap:12px; }
     h2, h3 { margin:0; }
     dl { margin:0; }
-    dt { font:600 12px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
-    dd { margin:4px 0 0; font:500 14px var(--font-sans); overflow-wrap:anywhere; }
-    .addr { margin:0; font:400 14px/1.5 var(--font-sans); }
+    dt { font:600 15px var(--font-sans); color:var(--content-muted); text-transform:uppercase; letter-spacing:.04em; }
+    dd { margin:4px 0 0; font:500 17px var(--font-sans); overflow-wrap:anywhere; }
+    .addr { margin:0; font:400 17px/1.5 var(--font-sans); }
   `]
 })
 export class Profile implements OnInit {

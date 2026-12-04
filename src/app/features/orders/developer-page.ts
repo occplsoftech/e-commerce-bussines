@@ -77,19 +77,19 @@ import { ApiKeyView, CreatedApiKey, OrdersService } from './orders.service';
     .box { padding:20px; display:flex; flex-direction:column; gap:14px; }
     .box h2 { margin:0; }
     .create { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
-    .create label { display:flex; flex-direction:column; gap:4px; font:600 13px var(--font-sans); }
+    .create label { display:flex; flex-direction:column; gap:4px; font:600 16px var(--font-sans); }
     .create input { height:40px; padding:0 12px; border:1px solid var(--surface-border); border-radius:10px; min-width:240px; background:var(--occpl-color-surface); color:var(--content-fg); }
     .once { padding:14px 16px; border-radius:14px; background:var(--warning-bg); border:1px solid color-mix(in srgb, var(--warning) 40%, transparent); display:flex; flex-direction:column; gap:8px; }
     .keyline { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .keyline code { font-size:14px; padding:8px 10px; background:var(--occpl-color-surface); border-radius:8px; word-break:break-all; }
-    table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
-    th { text-align:left; font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:10px 12px; }
+    .keyline code { font-size:17px; padding:8px 10px; background:var(--occpl-color-surface); border-radius:8px; word-break:break-all; }
+    table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
+    th { text-align:left; font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:10px 12px; }
     td { padding:10px 12px; border-top:1px solid var(--surface-border); }
     tr.off td { color:var(--content-muted); }
     .right { text-align:right; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .docs pre { margin:0; padding:14px; border-radius:12px; background:var(--surface-muted); overflow-x:auto; font:12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .docs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
+    .docs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:16px; }
     .docs ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px; }
   `]
 })

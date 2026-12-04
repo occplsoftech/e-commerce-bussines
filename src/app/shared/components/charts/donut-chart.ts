@@ -33,13 +33,13 @@ import { ChartSlice } from './chart-series';
     svg { width:min(12rem, 100%); flex:none; }
     .track { fill:none; stroke:var(--occpl-color-neutral-surface); stroke-width:16; }
     .arc { fill:none; stroke-width:16; stroke-linecap:butt; }
-    .total { fill:var(--content-fg); font:800 24px var(--font-display); }
-    .caption { fill:var(--content-muted); font:600 8px var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
+    .total { fill:var(--content-fg); font:800 27px var(--font-display); }
+    .caption { fill:var(--content-muted); font:600 11px var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
     .legend { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; min-width:11rem; flex:1; }
-    .legend li { display:flex; align-items:center; gap:10px; font:500 .95rem var(--font-sans); }
+    .legend li { display:flex; align-items:center; gap:10px; font:500 calc(.95rem + 3px) var(--font-sans); }
     .swatch { width:.8rem; height:.8rem; border-radius:4px; flex:none; }
     .name { flex:1; }
-    .num { font:800 1rem var(--font-sans); } .num small { font-weight:600; color:var(--content-muted); margin-left:4px; }
+    .num { font:800 calc(1rem + 3px) var(--font-sans); } .num small { font-weight:600; color:var(--content-muted); margin-left:4px; }
   `]
 })
 export class DonutChart {
