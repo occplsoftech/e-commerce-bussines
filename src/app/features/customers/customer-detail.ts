@@ -70,7 +70,7 @@ import { errorMessage } from '@shared/utils/http-error';
     </section>
   `,
   styles: [`
-    .back { display:inline-flex; align-items:center; gap:6px; font:600 14px var(--font-sans); text-decoration:none; }
+    .back { display:inline-flex; align-items:center; gap:6px; font:600 17px var(--font-sans); text-decoration:none; }
     .box { padding:20px; display:flex; flex-direction:column; gap:14px; }
     h2 { margin:0; }
     .actions { display:flex; justify-content:flex-end; }

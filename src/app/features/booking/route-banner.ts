@@ -43,17 +43,17 @@ export interface BannerChip { icon: string; text: string; }
     .rb > * { position:relative; }
     .rb__end { display:flex; flex-direction:column; gap:2px; min-width:0; }
     .rb__end--to { text-align:right; align-items:flex-end; }
-    .rb__dot { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; background:rgb(255 255 255 / 20%); border:1px solid rgb(255 255 255 / 40%); font-size:1.1rem; margin-bottom:4px; }
-    .rb__label { font:600 .72rem var(--font-sans); letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
+    .rb__dot { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; background:rgb(255 255 255 / 20%); border:1px solid rgb(255 255 255 / 40%); font-size:calc(1.1rem + 3px); margin-bottom:4px; }
+    .rb__label { font:600 calc(.72rem + 3px) var(--font-sans); letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
     .rb__pin { font:800 clamp(1.5rem, 3.4vw, 2.2rem)/1.1 var(--font-display); letter-spacing:.06em; }
-    .rb__place { font:500 .85rem var(--font-sans); opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+    .rb__place { font:500 calc(.85rem + 3px) var(--font-sans); opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
     .rb__road { position:relative; height:2.4rem; }
     .rb__line { position:absolute; left:0; right:0; top:50%; border-top:3px dashed rgb(255 255 255 / 55%); transform:translateY(-50%); }
     .rb__truck { position:absolute; top:50%; left:0; transform:translateY(-50%); display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%;
-      background:#fff; color:var(--occpl-color-primary-strong); font-size:1.15rem; box-shadow:0 4px 14px rgb(0 0 0 / 25%); animation:rb-drive 5s ease-in-out infinite alternate; }
+      background:#fff; color:var(--occpl-color-primary-strong); font-size:calc(1.15rem + 3px); box-shadow:0 4px 14px rgb(0 0 0 / 25%); animation:rb-drive 5s ease-in-out infinite alternate; }
     @keyframes rb-drive { from { left:0; } to { left:calc(100% - 2.4rem); } }
     .rb__chips { grid-column:1 / -1; list-style:none; margin:8px 0 0; padding:12px 0 0; display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid rgb(255 255 255 / 22%); }
-    .rb__chips li { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgb(255 255 255 / 16%); font:600 .8rem var(--font-sans); }
+    .rb__chips li { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgb(255 255 255 / 16%); font:600 calc(.8rem + 3px) var(--font-sans); }
     @media (prefers-reduced-motion: reduce) { .rb__truck { animation:none; left:calc(50% - 1.2rem); } }
     @media (max-width: 560px) { .rb { padding:18px 16px 14px; grid-template-columns:minmax(0,1fr) minmax(40px,1fr) minmax(0,1fr); gap:6px 8px; } .rb__place { display:none; } }
   `]

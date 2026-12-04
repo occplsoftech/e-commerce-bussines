@@ -104,12 +104,12 @@ import { errorMessage } from '@shared/utils/http-error';
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     h2, h3 { margin:0; }
     .editor { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--surface-border); border-radius:var(--r-field); }
-    .checks { display:flex; gap:20px; flex-wrap:wrap; font:500 14px var(--font-sans); }
+    .checks { display:flex; gap:20px; flex-wrap:wrap; font:500 17px var(--font-sans); }
     .checks label { display:inline-flex; align-items:center; gap:8px; }
     .actions { display:flex; justify-content:flex-end; gap:8px; }
     .addresses { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
     .addresses li { padding:12px 0; border-top:1px solid var(--surface-border); display:grid; grid-template-columns:1fr auto; gap:6px 12px; }
-    .addr { font:400 14px/1.5 var(--font-sans); overflow-wrap:anywhere; }
+    .addr { font:400 17px/1.5 var(--font-sans); overflow-wrap:anywhere; }
     .tags { display:flex; gap:6px; flex-wrap:wrap; grid-column:1; }
     .item-actions { grid-column:2; grid-row:1 / span 2; display:flex; gap:4px; align-items:flex-start; }
     .danger { color:var(--danger); }

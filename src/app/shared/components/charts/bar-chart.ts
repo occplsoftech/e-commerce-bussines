@@ -24,8 +24,8 @@ import { ChartSlice } from './chart-series';
     :host { display:block; }
     svg { width:100%; height:auto; display:block; }
     .grid { stroke:var(--surface-border); stroke-dasharray:4 5; }
-    .axis { fill:var(--content-muted); font:600 12px var(--font-sans); }
-    .val { fill:var(--content-fg); font:800 15px var(--font-sans); }
+    .axis { fill:var(--content-muted); font:600 15px var(--font-sans); }
+    .val { fill:var(--content-fg); font:800 18px var(--font-sans); }
   `]
 })
 export class BarChart {

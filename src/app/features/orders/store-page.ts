@@ -121,22 +121,22 @@ const STORES: Record<StorePlatformKey, { name: string; addressLabel: string; add
     .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
     .head p { margin:2px 0 0; word-break:break-all; }
     .facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin:0; }
-    .facts dt { font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); }
-    .facts dd { margin:2px 0 0; font:600 16px var(--font-sans); }
+    .facts dt { font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); }
+    .facts dd { margin:2px 0 0; font:600 19px var(--font-sans); }
     .row { display:flex; gap:10px; flex-wrap:wrap; }
     .danger { color:var(--danger, #c0392b); }
-    .check { display:flex; gap:8px; align-items:flex-start; font:400 14px var(--font-sans); }
+    .check { display:flex; gap:8px; align-items:flex-start; font:400 17px var(--font-sans); }
     .check input { margin-top:3px; }
-    .steps { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; font:400 14px/1.5 var(--font-sans); }
+    .steps { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; font:400 17px/1.5 var(--font-sans); }
     .form { display:flex; flex-direction:column; gap:12px; max-width:520px; }
-    .form label:not(.check) { display:flex; flex-direction:column; gap:4px; font:600 13px var(--font-sans); }
+    .form label:not(.check) { display:flex; flex-direction:column; gap:4px; font:600 16px var(--font-sans); }
     .form input[type=text], .form input[type=password] { height:40px; padding:0 12px; border:1px solid var(--surface-border); border-radius:10px;
       background:var(--occpl-color-surface); color:var(--content-fg); }
-    table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
-    th { text-align:left; font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:10px 12px; }
+    table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
+    th { text-align:left; font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:10px 12px; }
     td { padding:10px 12px; border-top:1px solid var(--surface-border); }
     .mono, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    code { font-size:13px; }
+    code { font-size:16px; }
   `]
 })
 export class StorePage implements OnInit {

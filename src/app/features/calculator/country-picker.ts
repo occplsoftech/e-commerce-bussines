@@ -58,20 +58,20 @@ export function matchCountries(list: readonly InternationalCountry[], text: stri
   styles: [`
     :host { position:relative; display:block; }
     .box { position:relative; display:flex; align-items:center; }
-    .box__icon { position:absolute; left:14px; color:var(--content-muted); font-size:1.15rem; pointer-events:none; }
-    .box input { width:100%; min-height:3.25rem; padding:0 40px 0 42px; border:2px solid var(--surface-border); border-radius:14px; font:800 1.05rem var(--font-sans); background:var(--occpl-color-surface); color:var(--content-fg); }
+    .box__icon { position:absolute; left:14px; color:var(--content-muted); font-size:calc(1.15rem + 3px); pointer-events:none; }
+    .box input { width:100%; min-height:3.25rem; padding:0 40px 0 42px; border:2px solid var(--surface-border); border-radius:14px; font:800 calc(1.05rem + 3px) var(--font-sans); background:var(--occpl-color-surface); color:var(--content-fg); }
     .box input:focus-visible { outline:none; border-color:var(--occpl-color-accent); box-shadow:0 0 0 4px var(--occpl-color-info-surface); }
     .box--open input { border-color:var(--occpl-color-accent); }
-    .box__clear { position:absolute; right:8px; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--content-muted); font-size:1.3rem; line-height:1; cursor:pointer; }
+    .box__clear { position:absolute; right:8px; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--content-muted); font-size:calc(1.3rem + 3px); line-height:1; cursor:pointer; }
     .box__clear:hover { background:var(--surface-border); color:var(--content-fg); }
     .list { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; max-height:18rem; overflow-y:auto; margin:0; padding:6px; list-style:none; background:var(--occpl-color-surface); border:1px solid var(--surface-border); border-radius:16px; box-shadow:var(--occpl-shadow-md); }
     .list li { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px; cursor:pointer; color:var(--content-fg); }
     .list li.active { background:var(--occpl-color-info-surface); }
     .list li[aria-selected="true"] .name { color:var(--occpl-color-primary); }
-    .code { flex:none; min-width:2.2rem; padding:2px 6px; border-radius:6px; background:var(--surface-border); font:800 .7rem var(--font-sans); letter-spacing:.06em; text-align:center; color:var(--content-muted); }
+    .code { flex:none; min-width:2.2rem; padding:2px 6px; border-radius:6px; background:var(--surface-border); font:800 calc(.7rem + 3px) var(--font-sans); letter-spacing:.06em; text-align:center; color:var(--content-muted); }
     .name { flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .name .hit { color:var(--occpl-color-accent); font-weight:800; }
-    .region { flex:none; font-size:.8rem; color:var(--content-muted); }
+    .region { flex:none; font-size:calc(.8rem + 3px); color:var(--content-muted); }
     .list li.none { cursor:default; color:var(--content-muted); justify-content:center; }
     @media (max-width: 40rem) { .region { display:none; } }
   `]

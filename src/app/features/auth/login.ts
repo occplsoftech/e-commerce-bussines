@@ -61,8 +61,8 @@ import { RuntimeConfigService } from '@core/config/runtime-config.service';
     .pw { position:relative; }
     .pw input { padding-right:44px; }
     .pw__toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; cursor:pointer; color:var(--content-muted); }
-    .remember { display:flex; align-items:center; gap:8px; font:500 13px var(--font-sans); color:var(--content-muted); }
-    .link { display:inline-block; margin-top:18px; font:600 13px var(--font-sans); text-decoration:none; }
+    .remember { display:flex; align-items:center; gap:8px; font:500 16px var(--font-sans); color:var(--content-muted); }
+    .link { display:inline-block; margin-top:18px; font:600 16px var(--font-sans); text-decoration:none; }
     .help { margin-top:16px; }
   `]
 })

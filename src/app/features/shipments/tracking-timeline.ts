@@ -35,9 +35,9 @@ export interface TimelineItem { at: string | null; status: string | null; locati
     li:not(:last-child)::before { content:''; position:absolute; left:6px; top:16px; bottom:0; width:2px; background:var(--surface-border); }
     .dot { flex:none; width:14px; height:14px; margin-top:3px; border-radius:50%; background:var(--surface-border); }
     li.latest .dot { background:var(--brand-600); box-shadow:0 0 0 4px var(--brand-50); }
-    .status { font:600 14px var(--font-sans); }
+    .status { font:600 17px var(--font-sans); }
     li.latest .status { color:var(--brand-700); }
-    .meta, .desc { font:400 13px var(--font-sans); color:var(--content-muted); display:flex; gap:4px; flex-wrap:wrap; }
+    .meta, .desc { font:400 16px var(--font-sans); color:var(--content-muted); display:flex; gap:4px; flex-wrap:wrap; }
   `]
 })
 export class TrackingTimeline {

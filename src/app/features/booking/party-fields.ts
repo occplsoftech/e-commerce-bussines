@@ -81,9 +81,9 @@ import { Icon } from '@shared/components/icon';
       background:linear-gradient(180deg, color-mix(in srgb, var(--tone) 7%, var(--surface)) 0, var(--surface) 140px); }
     .party--to { --tone:var(--occpl-color-accent); }
     .head { display:flex; align-items:center; gap:12px; padding:0 8px; }
-    .head strong { display:block; font:700 1.1rem var(--font-display); }
-    .head small { display:block; font:400 .8rem var(--font-sans); color:var(--content-muted); }
-    .chip { display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:14px; background:var(--tone); color:#fff; font-size:1.25rem; box-shadow:0 6px 16px color-mix(in srgb, var(--tone) 35%, transparent); }
+    .head strong { display:block; font:700 calc(1.1rem + 3px) var(--font-display); }
+    .head small { display:block; font:400 calc(.8rem + 3px) var(--font-sans); color:var(--content-muted); }
+    .chip { display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:14px; background:var(--tone); color:#fff; font-size:calc(1.25rem + 3px); box-shadow:0 6px 16px color-mix(in srgb, var(--tone) 35%, transparent); }
     .coverage { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:24px; }
   `]
 })

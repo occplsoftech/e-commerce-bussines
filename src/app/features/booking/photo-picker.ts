@@ -32,18 +32,18 @@ import { MAX_PARCEL_PHOTOS, PendingPhotos } from './pending-photos.service';
   styles: [`
     .pp { display:flex; flex-direction:column; gap:10px; }
     .pp__head { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; }
-    .lbl { font:600 .85rem var(--font-sans); } .opt { font-weight:400; color:var(--content-muted); }
-    .hint { font:400 12px var(--font-sans); color:var(--content-muted); }
+    .lbl { font:600 calc(.85rem + 3px) var(--font-sans); } .opt { font-weight:400; color:var(--content-muted); }
+    .hint { font:400 15px var(--font-sans); color:var(--content-muted); }
     .pp__grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:10px; }
     .pp__grid li { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; border:1px solid var(--surface-border); background:var(--occpl-color-neutral-surface); }
     .pp__grid img { width:100%; height:100%; object-fit:cover; display:block; }
-    .pp__grid button { position:absolute; top:4px; right:4px; width:1.7rem; height:1.7rem; border:0; border-radius:50%; background:rgb(0 0 0 / 60%); color:#fff; cursor:pointer; display:grid; place-items:center; font-size:.95rem; }
+    .pp__grid button { position:absolute; top:4px; right:4px; width:1.7rem; height:1.7rem; border:0; border-radius:50%; background:rgb(0 0 0 / 60%); color:#fff; cursor:pointer; display:grid; place-items:center; font-size:calc(.95rem + 3px); }
     .pp__add { border:2px dashed var(--surface-border) !important; background:transparent !important; }
     .pp__add:hover { border-color:var(--occpl-color-primary) !important; }
-    .pp__add label { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; color:var(--occpl-color-primary); font:600 .78rem var(--font-sans); text-align:center; }
-    .pp__add ecb-icon { font-size:1.5rem; }
+    .pp__add label { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; color:var(--occpl-color-primary); font:600 calc(.78rem + 3px) var(--font-sans); text-align:center; }
+    .pp__add ecb-icon { font-size:calc(1.5rem + 3px); }
     .pp__add input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-    .pp__note { margin:0; font:500 .8rem var(--font-sans); color:var(--warning); }
+    .pp__note { margin:0; font:500 calc(.8rem + 3px) var(--font-sans); color:var(--warning); }
   `]
 })
 export class PhotoPicker implements OnDestroy {

@@ -30,7 +30,7 @@ export interface SpendBar { date: string; spend: number; shipments: number; }
     :host { display:block; }
     svg { width:100%; height:auto; display:block; }
     .grid { stroke:var(--surface-border); stroke-dasharray:4 5; }
-    .axis { fill:var(--content-muted); font:600 11px var(--font-sans); }
+    .axis { fill:var(--content-muted); font:600 14px var(--font-sans); }
     .bar { fill:var(--occpl-color-primary); }
     .bar:hover { fill:var(--occpl-color-accent); }
   `]

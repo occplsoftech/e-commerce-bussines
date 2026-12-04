@@ -138,7 +138,7 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
     </section>
   `,
   styles: [`
-    .ret-tag { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; background:var(--warning-bg, #fff4e0); color:var(--warning, #9a5b00); font:700 10px var(--font-sans, inherit); letter-spacing:.04em; vertical-align:middle; }
+    .ret-tag { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; background:var(--warning-bg, #fff4e0); color:var(--warning, #9a5b00); font:700 13px var(--font-sans, inherit); letter-spacing:.04em; vertical-align:middle; }
     .filters { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px 16px; align-items:end; padding:16px 18px; margin-bottom:16px; }
     .filters .field { margin:0; }
     .filters input, .filters select { width:100%; }
@@ -148,8 +148,8 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
     @media (max-width: 520px) { .filters { grid-template-columns:1fr; } }
     .list { padding:0; overflow:hidden; }
     .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
-    th { text-align:left; font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted);
+    table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
+    th { text-align:left; font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted);
       padding:12px 20px; background:var(--surface-muted); white-space:nowrap; }
     td { padding:14px 20px; border-top:1px solid var(--surface-border); white-space:nowrap; vertical-align:middle; }
     th.num { text-align:right; }
@@ -158,9 +158,9 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
     .pad { padding:20px; }
     .empty { padding:40px 20px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
     .prov { display:flex; align-items:center; gap:10px; }
-    .empty ecb-icon { font-size:40px; color:var(--content-muted); }
-    .sub { font:400 12px var(--font-sans); color:var(--content-muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
+    .empty ecb-icon { font-size:43px; color:var(--content-muted); }
+    .sub { font:400 15px var(--font-sans); color:var(--content-muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:16px; }
     .num { text-align:right; }
     .cards { display:none; list-style:none; margin:0; padding:0; }
     .cards li { border-top:1px solid var(--surface-border); }

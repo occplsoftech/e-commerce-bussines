@@ -126,32 +126,32 @@ import { OrderCounts, OrderQuoteRow, OrderStatus, OrdersService, PortalOrder } f
   styles: [`
     .tabs { display:flex; gap:8px; flex-wrap:wrap; }
     .tabs button { border:1px solid var(--surface-border); background:var(--occpl-color-surface); color:var(--content-fg); border-radius:999px;
-      padding:7px 14px; font:600 13px var(--font-sans); cursor:pointer; }
+      padding:7px 14px; font:600 16px var(--font-sans); cursor:pointer; }
     .tabs button.on { background:var(--occpl-gradient-brand); color:#fff; border-color:transparent; }
-    .count { display:inline-block; min-width:20px; margin-left:4px; padding:0 6px; border-radius:999px; background:rgb(0 0 0 / 8%); font-size:12px; }
+    .count { display:inline-block; min-width:20px; margin-left:4px; padding:0 6px; border-radius:999px; background:rgb(0 0 0 / 8%); font-size:15px; }
     .tabs button.on .count { background:rgb(255 255 255 / 25%); }
     .list, .review { padding:0; overflow:hidden; }
     .bulkbar, .review__head, .review__bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 20px; }
     .bulkbar { border-bottom:1px solid var(--surface-border); }
-    .bulkbar label { display:flex; align-items:center; gap:8px; font:600 14px var(--font-sans); }
+    .bulkbar label { display:flex; align-items:center; gap:8px; font:600 17px var(--font-sans); }
     .review__head h2 { margin:0; }
     .review__bar { border-top:1px solid var(--surface-border); }
     .scroll { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font:400 14px var(--font-sans); }
-    th { text-align:left; font:600 12px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:12px 16px; background:var(--surface-muted); }
+    table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
+    th { text-align:left; font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted); padding:12px 16px; background:var(--surface-muted); }
     td { padding:12px 16px; border-top:1px solid var(--surface-border); vertical-align:top; }
     .num { text-align:right; }
-    .sub { display:block; font-size:12px; color:var(--content-muted); }
+    .sub { display:block; font-size:15px; color:var(--content-muted); }
     .sub.warn { color:var(--warning); }
-    .badge.src { margin-left:6px; font-family:var(--font-sans); font-size:11px; }
+    .badge.src { margin-left:6px; font-family:var(--font-sans); font-size:14px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .actions { white-space:nowrap; text-align:right; }
     .actions .btn + .btn { margin-left:6px; }
-    .btn--sm { padding:6px 12px; font-size:13px; }
+    .btn--sm { padding:6px 12px; font-size:16px; }
     tr.bad td { background:color-mix(in srgb, var(--occpl-color-danger) 5%, transparent); }
-    .err { color:var(--occpl-color-danger); font-size:13px; }
+    .err { color:var(--occpl-color-danger); font-size:16px; }
     .empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 20px; text-align:center; color:var(--content-muted); }
-    .empty ecb-icon { font-size:40px; color:var(--brand-300); }
+    .empty ecb-icon { font-size:43px; color:var(--brand-300); }
   `]
 })
 export class OrdersPage implements OnInit {

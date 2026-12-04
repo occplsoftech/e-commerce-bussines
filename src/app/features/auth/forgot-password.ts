@@ -39,7 +39,7 @@ import { RuntimeConfigService } from '@core/config/runtime-config.service';
     .lead { margin:4px 0 20px; }
     form { display:flex; flex-direction:column; gap:16px; }
     .alert { margin-top:16px; }
-    .link { display:inline-block; margin-top:18px; font:600 13px var(--font-sans); text-decoration:none; }
+    .link { display:inline-block; margin-top:18px; font:600 16px var(--font-sans); text-decoration:none; }
   `]
 })
 export class ForgotPassword {
