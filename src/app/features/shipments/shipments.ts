@@ -8,6 +8,7 @@ import { PortalService } from '@core/services/portal.service';
 import { BookingFilter, BookingSummary, DeliveryStage, Page } from '@core/models/portal.model';
 import { DELIVERY_STAGE_VIEW, shipmentStatusView } from '@shared/utils/booking-status';
 import { CourierLogo } from '@shared/components/courier-logo';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { errorMessage, saveBlob } from '@shared/utils/http-error';
 
 /** Booking statuses; "Submitting" covers both of the server's in-flight states. */
@@ -97,7 +98,7 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Booked</th><th>Courier</th><th>Route</th><th>Recipient</th><th>Tracking no.</th><th class="num">Amount</th><th>Status</th></tr>
+                <tr><th>Booked</th><th>Courier</th><th>Route</th><th>Recipient</th><th>Tracking no.</th>@if (showAmounts()) { <th class="num">Amount</th> }<th>Status</th></tr>
               </thead>
               <tbody>
                 @for (b of page()!.content; track b.bookingId) {
@@ -108,7 +109,7 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
                     <td>{{ b.pickupCity || b.pickupPincode }} → {{ b.deliveryCity || b.deliveryPincode }}</td>
                     <td>{{ b.deliveryName || '—' }}@if (b.returnPickup) { <span class="ret-tag">Return</span> }</td>
                     <td class="mono">{{ b.trackingNumber || '—' }}</td>
-                    <td class="num num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</td>
+                    @if (showAmounts()) { <td class="num num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</td> }
                     <td><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span>
                       @if (b.deliveryStatus?.location) { <div class="sub">{{ b.deliveryStatus!.location }}</div> }</td>
                   </tr>
@@ -122,7 +123,7 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
                 <a [routerLink]="['/shipments', b.bookingId]">
                   <div class="row"><strong>{{ b.deliveryName || 'Shipment' }}@if (b.returnPickup) { <span class="ret-tag">Return</span> }</strong><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span></div>
                   <div class="sub">{{ b.pickupCity || b.pickupPincode }} → {{ b.deliveryCity || b.deliveryPincode }} · {{ b.providerName }}</div>
-                  <div class="row sub"><span>{{ b.createdAt | date: 'mediumDate' }}</span><span>{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</span></div>
+                  <div class="row sub"><span>{{ b.createdAt | date: 'mediumDate' }}</span>@if (showAmounts()) { <span>{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</span> }</div>
                 </a>
               </li>
             }
@@ -170,6 +171,8 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
   `]
 })
 export class Shipments implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   private readonly portal = inject(PortalService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -1,3 +1,4 @@
+import { amountsPageGuard } from '@core/services/customer-name.store';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from '@core/guards/auth.guard';
 
@@ -35,8 +36,8 @@ export const routes: Routes = [
       { path: 'connections/shopify', loadComponent: () => import('@features/orders/store-page').then((m) => m.StorePage), data: { platform: 'shopify' }, title: 'Shopify store · OCCPL SOFTECH' },
       { path: 'connections/woocommerce', loadComponent: () => import('@features/orders/store-page').then((m) => m.StorePage), data: { platform: 'woocommerce' }, title: 'WooCommerce store · OCCPL SOFTECH' },
       { path: 'developer', loadComponent: () => import('@features/orders/developer-page').then((m) => m.DeveloperPage), title: 'Developer API · OCCPL SOFTECH' },
-      { path: 'invoices', loadComponent: () => import('@features/invoices/invoices-page').then((m) => m.InvoicesPage), title: 'Invoices · OCCPL SOFTECH' },
-      { path: 'wallet', loadComponent: () => import('@features/wallet/wallet-page').then((m) => m.WalletPage), title: 'Wallet · OCCPL SOFTECH' },
+      { path: 'invoices', canMatch: [amountsPageGuard], loadComponent: () => import('@features/invoices/invoices-page').then((m) => m.InvoicesPage), title: 'Invoices · OCCPL SOFTECH' },
+      { path: 'wallet', canMatch: [amountsPageGuard], loadComponent: () => import('@features/wallet/wallet-page').then((m) => m.WalletPage), title: 'Wallet · OCCPL SOFTECH' },
       { path: 'kyc', loadComponent: () => import('@features/kyc/kyc-page').then((m) => m.KycPage), title: 'KYC · OCCPL SOFTECH' },
       { path: 'profile', loadComponent: () => import('@features/profile/profile').then((m) => m.Profile), title: 'Profile · OCCPL SOFTECH' },
     ]

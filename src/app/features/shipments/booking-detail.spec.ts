@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { BookingDetail } from './booking-detail';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 
 const detail = (status: string, labelDownloadable = true) => ({
   bookingId: 'b1', quoteId: 'q1', status, providerCode: 'SHIPROCKET', providerName: 'Shiprocket', serviceName: 'Xpress Air',
@@ -36,6 +37,26 @@ describe('BookingDetail', () => {
 
     expect(fixture.componentInstance.booking()!.trackingNumber).toBe('AWB9');
     expect(fixture.nativeElement.textContent).toContain('In Transit');
+  });
+
+  it('shows the price to other customers, but no Price card to a Credit customer', () => {
+    const paid = create('FAILED');
+    paid.detectChanges();
+    expect((paid.nativeElement as HTMLElement).textContent).toContain('The price you confirmed when booking');
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.inject(CustomerNameStore).showAmounts.set(false);
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(BookingDetail);
+    fixture.componentRef.setInput('bookingId', 'b1');
+    fixture.detectChanges();
+    const { charges, totalAmount, ...noMoney } = detail('FAILED');
+    http.expectOne('/api/v1/customer-portal/bookings/b1').flush({ data: noMoney });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('The price you confirmed when booking');
+    expect(text).not.toContain('₹');
   });
 
   it('does not ask for tracking before the booking is confirmed', () => {

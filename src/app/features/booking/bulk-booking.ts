@@ -10,6 +10,7 @@ import { PortalService } from '@core/services/portal.service';
 import { BookingDetail } from '@core/models/portal.model';
 import { BulkBookingService, BulkItem, BulkPreview, BulkResult, BulkRow } from './bulk-booking.service';
 import { ShippingLabel } from './shipping-label';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { printLabels } from './label-sheet';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -54,11 +55,11 @@ const LABEL_LOADS_AT_ONCE = 6;
             <div class="sum">
               <span><strong>{{ p.okCount }}</strong> ready</span>
               <span [class.bad]="p.errorCount > 0"><strong>{{ p.errorCount }}</strong> with errors</span>
-              <span>Selected total <strong class="num-tabular">{{ selectedTotal() | currency: 'INR' : 'symbol' : '1.2-2' }}</strong></span>
+              @if (showAmounts()) { <span>Selected total <strong class="num-tabular">{{ selectedTotal() | currency: 'INR' : 'symbol' : '1.2-2' }}</strong></span> }
             </div>
             <div class="scroll">
               <table>
-                <thead><tr><th></th><th>Row</th><th>To</th><th>Pincode</th><th>Weight</th><th>Payment</th><th>Courier</th><th>Priced at</th><th class="r">Total</th><th></th></tr></thead>
+                <thead><tr><th></th><th>Row</th><th>To</th><th>Pincode</th><th>Weight</th><th>Payment</th><th>Courier</th><th>Priced at</th>@if (showAmounts()) { <th class="r">Total</th> }<th></th></tr></thead>
                 <tbody>
                   @for (r of p.rows; track r.row) {
                     <tr [class.err]="!r.ok">
@@ -71,9 +72,9 @@ const LABEL_LOADS_AT_ONCE = 6;
                       @if (r.ok) {
                         <td class="wrap">{{ r.providerName }} · {{ r.serviceName }}</td>
                         <td class="wrap">{{ r.basis === 'BUSINESS_RATE' ? 'Your business rate' : 'Cheapest courier' }}</td>
-                        <td class="r num-tabular">{{ r.total | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+                        @if (showAmounts()) { <td class="r num-tabular">{{ r.total | currency: 'INR' : 'symbol' : '1.2-2' }}</td> }
                       } @else {
-                        <td colspan="3" class="msg">{{ r.error }}</td>
+                        <td [attr.colspan]="showAmounts() ? 3 : 2" class="msg">{{ r.error }}</td>
                       }
                       <td><button type="button" class="link" (click)="edit(r)">{{ editing() === r.row ? 'Close' : 'Edit' }}</button></td>
                     </tr>
@@ -175,6 +176,8 @@ const LABEL_LOADS_AT_ONCE = 6;
   `]
 })
 export class BulkBooking {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   private readonly service = inject(BulkBookingService);
   private readonly notify = inject(NotificationService);
   private readonly portal = inject(PortalService);

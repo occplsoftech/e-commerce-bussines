@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Icon } from '@shared/components/icon';
 import { BulkBookingService } from '@features/booking/bulk-booking.service';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { OrderCounts, OrderQuoteRow, OrderStatus, OrdersService, PortalOrder } from './orders.service';
 
 /**
@@ -41,7 +42,7 @@ import { OrderCounts, OrderQuoteRow, OrderStatus, OrdersService, PortalOrder } f
           </div>
           <div class="scroll">
             <table>
-              <thead><tr><th>Order</th><th>Buyer</th><th>Courier</th><th class="num">Price</th></tr></thead>
+              <thead><tr><th>Order</th><th>Buyer</th><th>Courier</th>@if (showAmounts()) { <th class="num">Price</th> }</tr></thead>
               <tbody>
                 @for (r of rows; track r.orderId) {
                   <tr [class.bad]="!r.ok">
@@ -49,16 +50,16 @@ import { OrderCounts, OrderQuoteRow, OrderStatus, OrdersService, PortalOrder } f
                     <td>{{ r.deliveryName }} <span class="sub">{{ r.deliveryPincode }}</span></td>
                     <td>@if (r.ok) { {{ r.providerName }} <span class="sub">{{ r.serviceName }}{{ r.basis === 'BUSINESS_RATE' ? ' · your rate' : ' · cheapest' }}</span> }
                         @else { <span class="err">{{ r.error }}</span> }</td>
-                    <td class="num num-tabular">@if (r.total != null) { {{ r.total | currency: 'INR' : 'symbol' : '1.2-2' }} }</td>
+                    @if (showAmounts()) { <td class="num num-tabular">@if (r.total != null) { {{ r.total | currency: 'INR' : 'symbol' : '1.2-2' }} }</td> }
                   </tr>
                 }
               </tbody>
             </table>
           </div>
           <div class="review__bar">
-            <span class="text-caption">{{ okRows().length }} ready · {{ rows.length - okRows().length }} need attention. Paid from your wallet.</span>
+            <span class="text-caption">{{ okRows().length }} ready · {{ rows.length - okRows().length }} need attention.@if (showAmounts()) { Paid from your wallet. }</span>
             <button class="btn btn--primary" type="button" [disabled]="!okRows().length || booking()" (click)="bookAll()">
-              {{ booking() ? 'Booking…' : 'Book ' + okRows().length + ' for ' + (okTotal() | currency: 'INR' : 'symbol' : '1.2-2') }}</button>
+              {{ booking() ? 'Booking…' : 'Book ' + okRows().length + (showAmounts() ? ' for ' + (okTotal() | currency: 'INR' : 'symbol' : '1.2-2') : '') }}</button>
           </div>
         </article>
       }
@@ -154,6 +155,8 @@ import { OrderCounts, OrderQuoteRow, OrderStatus, OrdersService, PortalOrder } f
   `]
 })
 export class OrdersPage implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   private readonly svc = inject(OrdersService);
   private readonly bulk = inject(BulkBookingService);
   private readonly router = inject(Router);

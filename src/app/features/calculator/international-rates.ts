@@ -7,6 +7,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
 import { CountryPicker } from './country-picker';
 import { PortalService } from '@core/services/portal.service';
 import { InternationalCountry, InternationalKind, RateOption, RateQuote } from '@core/models/portal.model';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { pincodeValidator, positiveNumber, wholeNumber } from '@features/booking/booking-validators';
 
 /**
@@ -80,12 +81,13 @@ import { pincodeValidator, positiveNumber, wholeNumber } from '@features/booking
         <div class="grid">
           @for (o of shown(); track $index) {
             <article class="rate">
-              @if (o === cheapest()) { <span class="lowest">↓ Lowest</span> }
+              @if (showAmounts() && o === cheapest()) { <span class="lowest">↓ Lowest</span> }
               <ecb-courier-logo [code]="o.providerCode" [name]="o.providerName" style="--logo-size:2.75rem" />
               <h2>{{ o.serviceName }}</h2>
               <p class="rate__svc">{{ o.providerName }}@if (o.etaMaxDays) { · {{ o.etaMaxDays }} days }</p>
-              <strong class="rate__price">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</strong>
-              <small>GST included</small>
+              @if (showAmounts()) { <strong class="rate__price">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</strong> }
+              @if (showAmounts()) { <small>GST included</small> }
+              @if (showAmounts()) {
               <details class="rate__breakup">
                 <summary>View breakup →</summary>
                 <table>
@@ -95,6 +97,7 @@ import { pincodeValidator, positiveNumber, wholeNumber } from '@features/booking
                   </tbody>
                 </table>
               </details>
+              }
             </article>
           }
         </div>
@@ -138,6 +141,8 @@ import { pincodeValidator, positiveNumber, wholeNumber } from '@features/booking
   `]
 })
 export class InternationalRates implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   private readonly fb = inject(FormBuilder);
   private readonly portal = inject(PortalService);
 
@@ -161,7 +166,8 @@ export class InternationalRates implements OnInit {
     const opts = this.quote()?.options ?? [];
     return opts.length ? opts.reduce((a, b) => (b.totalAmount < a.totalAmount ? b : a)) : null;
   });
-  readonly shown = computed(() => [...(this.quote()?.options ?? [])].sort((a, b) => a.totalAmount - b.totalAmount));
+  readonly shown = computed(() => [...(this.quote()?.options ?? [])].sort((a, b) => this.showAmounts()
+    ? a.totalAmount - b.totalAmount : (a.etaMaxDays ?? 99) - (b.etaMaxDays ?? 99)));
 
   ngOnInit(): void {
     this.portal.internationalCountries().subscribe({

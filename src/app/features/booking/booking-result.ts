@@ -11,6 +11,7 @@ import { LabelSheet } from './label-sheet';
 import { BookingPhotos } from './booking-photos';
 
 /** Step 5: what happened — booked, failed (nothing booked) or awaiting confirmation with the courier. */
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { CourierLogo } from '@shared/components/courier-logo';
 
 @Component({
@@ -83,7 +84,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
                   @for (r of bars().rects; track $index) { <rect [attr.x]="r.x" y="0" [attr.width]="r.w" height="40" /> }
                 </svg>
                 <div class="wb__trk">{{ b.trackingNumber || 'Tracking no. issued at pickup' }}</div>
-                <div class="wb__amt num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</div>
+                @if (showAmounts()) { <div class="wb__amt num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</div> }
               </aside>
             </article>
 
@@ -195,6 +196,8 @@ import { CourierLogo } from '@shared/components/courier-logo';
   `]
 })
 export class BookingResult implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   readonly bookingId = input.required<string>();
   private readonly portal = inject(PortalService);
   private readonly drafts = inject(BookingDraftService);

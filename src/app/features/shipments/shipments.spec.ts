@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Shipments } from './shipments';
+import { CustomerNameStore } from '@core/services/customer-name.store';
 
 const base = '/api/v1/customer-portal/bookings';
 const empty = { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true, hasNext: false };
@@ -111,5 +112,16 @@ describe('Shipments', () => {
     expect(req.request.params.has('to')).toBe(false);
     req.flush(new Blob(['x']));
     expect(c.exporting()).toBe(false);
+  });
+
+  it('a Credit customer sees no Amount column and no amounts', () => {
+    const fixture = create();
+    TestBed.inject(CustomerNameStore).showAmounts.set(false);
+    list().flush({ data: { ...empty, content: [{ ...row, totalAmount: undefined }], totalElements: 1, totalPages: 1 } });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('Amount');
+    expect(text).not.toContain('₹');
+    expect(text).toContain('AWB1');
   });
 });

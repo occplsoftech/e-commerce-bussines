@@ -24,6 +24,7 @@ export function sortOptions(options: RateOption[], key: SortKey): RateOption[] {
 }
 
 /** Steps 2-3: the priced courier services for a quote, sortable, with the full breakdown, and selection. */
+import { CustomerNameStore } from '@core/services/customer-name.store';
 import { CourierLogo } from '@shared/components/courier-logo';
 
 @Component({
@@ -63,7 +64,9 @@ import { CourierLogo } from '@shared/components/courier-logo';
           <div class="toolbar">
             <span class="text-caption"><strong>{{ q.options.length }}</strong> service(s) available</span>
             <span class="seg" role="radiogroup" aria-label="Sort by">
-              <button type="button" role="radio" [attr.aria-checked]="sort() === 'price'" [class.on]="sort() === 'price'" (click)="sort.set('price')"><ecb-icon name="sell" /> Lowest price</button>
+              @if (showAmounts()) {
+                <button type="button" role="radio" [attr.aria-checked]="sort() === 'price'" [class.on]="sort() === 'price'" (click)="sort.set('price')"><ecb-icon name="sell" /> Lowest price</button>
+              }
               <button type="button" role="radio" [attr.aria-checked]="sort() === 'fastest'" [class.on]="sort() === 'fastest'" (click)="sort.set('fastest')"><ecb-icon name="bolt" /> Fastest</button>
               <button type="button" role="radio" [attr.aria-checked]="sort() === 'name'" [class.on]="sort() === 'name'" (click)="sort.set('name')">A–Z</button>
             </span>
@@ -80,9 +83,8 @@ import { CourierLogo } from '@shared/components/courier-logo';
                       <div class="option__name">{{ o.providerName }}</div>
                       <div class="text-caption">{{ o.serviceName }}</div>
                       <div class="tags">
-                        @if (o.optionId === cheapestId()) { <span class="tag tag--cheap"><ecb-icon name="sell" /> Cheapest</span> }
-                        @if (o.optionId === fastestId() && o.optionId !== cheapestId()) { <span class="tag tag--fast"><ecb-icon name="bolt" /> Fastest</span> }
-                        @if (o.optionId === fastestId() && o.optionId === cheapestId()) { <span class="tag tag--fast"><ecb-icon name="bolt" /> Fastest</span> }
+                        @if (showAmounts() && o.optionId === cheapestId()) { <span class="tag tag--cheap"><ecb-icon name="sell" /> Cheapest</span> }
+                        @if (o.optionId === fastestId()) { <span class="tag tag--fast"><ecb-icon name="bolt" /> Fastest</span> }
                       </div>
                     </div>
                   </div>
@@ -93,8 +95,10 @@ import { CourierLogo } from '@shared/components/courier-logo';
                   </ul>
                   @if (minNote(o); as note) { <p class="note">ℹ {{ note }}</p> }
                   <div class="option__price">
-                    <div class="total num-tabular">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</div>
-                    <div class="text-caption">incl. taxes</div>
+                    @if (showAmounts()) {
+                      <div class="total num-tabular">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</div>
+                      <div class="text-caption">incl. taxes</div>
+                    }
                     <button class="btn" type="button" role="radio" [attr.aria-checked]="selected()?.optionId === o.optionId"
                             [class.btn--primary]="selected()?.optionId !== o.optionId" [class.btn--ghost]="selected()?.optionId === o.optionId"
                             [disabled]="expired()" (click)="choose(o)">
@@ -102,6 +106,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
                     </button>
                   </div>
                 </div>
+                @if (showAmounts()) {
                 <details class="breakdown">
                   <summary>Price breakdown</summary>
                   <table>
@@ -113,6 +118,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
                     </tbody>
                   </table>
                 </details>
+                }
               </article>
             }
           </div>
@@ -131,7 +137,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
           <div class="next app-card" role="status">
             <div class="next__who"><ecb-courier-logo [code]="s.providerCode" [name]="s.providerName" style="--logo-size:2.6rem" />
               <div><strong>{{ s.providerName }}</strong><div class="text-caption">{{ s.serviceName }}</div></div></div>
-            <div class="next__total num-tabular">{{ s.totalAmount | currency: s.currency : 'symbol' : '1.2-2' }}</div>
+            @if (showAmounts()) { <div class="next__total num-tabular">{{ s.totalAmount | currency: s.currency : 'symbol' : '1.2-2' }}</div> }
             <a class="btn btn--primary btn--cta" [routerLink]="['/book/confirm', q.quoteId, s.optionId]">Continue <ecb-icon name="arrow_forward" /></a>
           </div>
         }
@@ -189,6 +195,8 @@ import { CourierLogo } from '@shared/components/courier-logo';
   `]
 })
 export class CompareRates implements OnInit {
+  /** False for a Credit customer: no prices or amounts are shown (the server leaves them out too). */
+  protected readonly showAmounts = inject(CustomerNameStore).showAmounts;
   protected minNote(o: RateOption): string | null { const q = this.quote(); return o.note || minChargeNote(o, q?.actualWeightKg, q?.volumetricWeightKg); }
 
   readonly quoteId = input.required<string>();
@@ -203,7 +211,8 @@ export class CompareRates implements OnInit {
   readonly selected = signal<RateOption | null>(null);
   readonly refreshing = signal(false);
   private readonly now = signal(Date.now());
-  readonly sorted = computed(() => sortOptions(this.quote()?.options ?? [], this.sort()));
+  /** Without prices (Credit customer) there is no price order: fastest first. */
+  readonly sorted = computed(() => sortOptions(this.quote()?.options ?? [], !this.showAmounts() && this.sort() === 'price' ? 'fastest' : this.sort()));
   readonly expired = computed(() => {
     const q = this.quote();
     return !!q && (q.status === 'EXPIRED' || new Date(q.expiresAt).getTime() <= this.now());
