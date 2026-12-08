@@ -21,6 +21,8 @@ export interface BulkRow {
   total: number | null;
   /** The sheet values of this row, keyed by the template headings, in column order. */
   fields: Record<string, string>;
+  /** Set on a bookable row that will not get its shipment number at booking (it becomes a pickup request), with the reason. */
+  warning?: string | null;
 }
 
 export interface BulkPreview { rows: BulkRow[]; okCount: number; errorCount: number; okTotal: number; }

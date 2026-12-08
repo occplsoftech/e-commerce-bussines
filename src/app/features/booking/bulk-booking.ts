@@ -55,6 +55,7 @@ const LABEL_LOADS_AT_ONCE = 6;
             <div class="sum">
               <span><strong>{{ p.okCount }}</strong> ready</span>
               <span [class.bad]="p.errorCount > 0"><strong>{{ p.errorCount }}</strong> with errors</span>
+              @if (warnedCount() > 0) { <span class="warn"><strong>{{ warnedCount() }}</strong> without a shipment number yet</span> }
               @if (showAmounts()) { <span>Selected total <strong class="num-tabular">{{ selectedTotal() | currency: 'INR' : 'symbol' : '1.2-2' }}</strong></span> }
             </div>
             <div class="scroll">
@@ -70,7 +71,8 @@ const LABEL_LOADS_AT_ONCE = 6;
                       <td>{{ r.weightKg ?? '—' }}</td>
                       <td>{{ r.paymentMode }}</td>
                       @if (r.ok) {
-                        <td class="wrap">{{ r.providerName }} · {{ r.serviceName }}</td>
+                        <td class="wrap">{{ r.providerName }} · {{ r.serviceName }}
+                          @if (r.warning) { <span class="note" role="note">{{ r.warning }}</span> }</td>
                         <td class="wrap">{{ r.basis === 'BUSINESS_RATE' ? 'Your business rate' : 'Cheapest courier' }}</td>
                         @if (showAmounts()) { <td class="r num-tabular">{{ r.total | currency: 'INR' : 'symbol' : '1.2-2' }}</td> }
                       } @else {
@@ -112,16 +114,23 @@ const LABEL_LOADS_AT_ONCE = 6;
           <div class="sum">
             <span><strong>{{ bookedCount() }}</strong> booked</span>
             <span [class.bad]="rs.length - bookedCount() > 0"><strong>{{ rs.length - bookedCount() }}</strong> not booked</span>
+            @if (withoutNumberCount() > 0) { <span class="warn"><strong>{{ withoutNumberCount() }}</strong> waiting for a shipment number</span> }
           </div>
           <div class="scroll">
             <table class="small">
               <thead><tr><th>Row</th><th>Result</th><th>Tracking number</th><th>Reference</th></tr></thead>
               <tbody>
                 @for (r of rs; track r.row) {
-                  <tr [class.err]="!r.booked">
+                  <tr [class.err]="!r.booked" [class.pending]="r.booked && !r.awb">
                     <td>{{ r.row }}</td>
-                    <td>{{ r.booked ? 'Booked' : r.message }}</td>
-                    <td>{{ r.awb || '—' }}</td>
+                    @if (r.booked && !r.awb) {
+                      <td class="wrap"><strong>Booked as a pickup request</strong>
+                        @if (r.message && r.message !== 'Booked') { <span class="note">{{ r.message }}</span> }</td>
+                      <td>Not issued yet</td>
+                    } @else {
+                      <td>{{ r.booked ? 'Booked' : r.message }}</td>
+                      <td>{{ r.awb || '—' }}</td>
+                    }
                     <td>{{ r.reference || '—' }}</td>
                   </tr>
                 }
@@ -164,6 +173,9 @@ const LABEL_LOADS_AT_ONCE = 6;
     td.msg { white-space: normal; color: var(--danger); overflow-wrap: anywhere; }
     .r { text-align: right; }
     tr.err td { background: var(--danger-bg); }
+    tr.pending td { background: var(--warning-bg); }
+    .note { display: block; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; font: 500 14px var(--font-sans); color: var(--warning); }
+    .warn { color: var(--warning); }
     .link { background: none; border: 0; color: var(--occpl-color-primary); font: 600 16px var(--font-sans); cursor: pointer; padding: 0; }
     .editor { margin-top: 16px; padding: 16px; border: 1px solid var(--surface-border); border-radius: 10px; background: var(--occpl-color-neutral-surface); }
     .editor__title { margin: 0 0 12px; font: 700 18px var(--font-sans); }
@@ -199,6 +211,10 @@ export class BulkBooking {
   protected readonly selectedTotal = computed(() =>
     (this.preview()?.rows ?? []).filter((r) => this.picked().has(r.row)).reduce((sum, r) => sum + (r.total ?? 0), 0));
   protected readonly bookedCount = computed(() => (this.results() ?? []).filter((r) => r.booked).length);
+  /** Booked as a pickup request: the branch issues the shipment number when it collects the parcel. */
+  protected readonly withoutNumberCount = computed(() => (this.results() ?? []).filter((r) => r.booked && !r.awb).length);
+  /** Bookable rows the preview says will not get their shipment number at booking. */
+  protected readonly warnedCount = computed(() => (this.preview()?.rows ?? []).filter((r) => r.ok && !!r.warning).length);
 
   protected downloadTemplate(): void {
     this.service.template().subscribe({

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-08
+
+- Bulk booking: a shipment that is booked but has no shipment number yet (it became a pickup request the branch numbers when it
+  collects the parcel) now says so — "Booked as a pickup request", the reason from the server (e.g. the pickup pincode has no
+  branch), "Not issued yet" in the number column, and a count of such rows. Previously it showed a bare "Booked" and "—".
+- The preview shows, under the courier, why a ready row will not get its shipment number at booking, and counts those rows, so the
+  customer knows before confirming. Needs courier-service's bulk-booking shipment-number change (`warning` on preview rows).
+
 ## 0.11.0 — 2026-10-26
 
 - Wallet (menu "Wallet"): the customer's prepaid balance, the statement (every credit and debit, newest first, paged) and the
