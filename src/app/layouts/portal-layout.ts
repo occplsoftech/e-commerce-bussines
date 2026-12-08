@@ -27,7 +27,8 @@ interface NavItem { path: string; label: string; icon: string; }
         <p class="heading">Shipping</p>
         <nav>
           @for (item of nav(); track item.path) {
-            <a [routerLink]="item.path" routerLinkActive="active" (click)="drawer.set(false)" [attr.title]="item.label">
+            <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: exactMatch(item.path) }"
+               (click)="drawer.set(false)" [attr.title]="item.label">
               <ecb-icon [name]="item.icon" /><span class="label">{{ item.label }}</span>
             </a>
           }
@@ -137,6 +138,15 @@ export class PortalLayout {
     { path: '/profile', label: 'Profile', icon: 'storefront' }
   ];
   /** A Credit customer sees no money: no Wallet or Invoices. */
+  /**
+   * A menu item whose path has another item under it (Book shipment, /book, under which sits Bulk booking, /book/bulk) is active
+   * only on its own page, so the two are never highlighted together. Every other item stays active on its sub-pages too
+   * (Shipments on a shipment's detail page).
+   */
+  protected exactMatch(path: string): boolean {
+    return this.allNav.some((other) => other.path !== path && other.path.startsWith(path + '/'));
+  }
+
   protected readonly nav = computed(() => this.customer.showAmounts() ? this.allNav
     : this.allNav.filter((n) => n.path !== '/wallet' && n.path !== '/invoices'));
 
