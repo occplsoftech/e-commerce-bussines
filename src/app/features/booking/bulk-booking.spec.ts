@@ -190,3 +190,43 @@ describe('BulkBooking print all labels', () => {
     expect(http.match('/api/v1/customer-portal/bookings/b0').length).toBe(1);
   });
 });
+
+describe('BulkBooking shipment number not issued yet', () => {
+  const why = 'Pickup PU-6 requested; no shipment number yet (pickup pincode 411001 is not mapped to a branch, and no home branch is set '
+    + 'for this customer). The branch issues it when the parcel is collected and booked.';
+
+  function create() {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    return TestBed.createComponent(BulkBooking);
+  }
+
+  it('shows a booked row without a shipment number as a pickup request, with the reason, and counts it', () => {
+    const fixture = create();
+    (fixture.componentInstance as any).results.set([
+      { row: 2, booked: true, status: 'BOOKED', awb: 'OCCPL00130001', reference: 'PU-5', message: 'Booked', bookingId: 'b1' },
+      { row: 3, booked: true, status: 'BOOKED', awb: null, reference: 'PU-6', message: why, bookingId: 'b2' }
+    ] satisfies BulkResult[]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const rows = el.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain('OCCPL00130001');
+    expect(rows[0].classList.contains('pending')).toBe(false);
+    expect(rows[1].classList.contains('pending')).toBe(true);
+    expect(rows[1].textContent).toContain('Booked as a pickup request');
+    expect(rows[1].textContent).toContain('not mapped to a branch');
+    expect(rows[1].textContent).toContain('Not issued yet');
+    expect(el.textContent).toContain('1 waiting for a shipment number');
+  });
+
+  it('shows the preview warning under the courier and counts the rows it applies to', () => {
+    const fixture = create();
+    const warned: BulkRow = { ...row(2, 'Ravi', true), warning: 'No shipment number at booking: pickup pincode 411001 is not mapped to a branch.' };
+    const c = fixture.componentInstance as any;
+    c.preview.set(sheet(warned, row(3, 'Asha', true)));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="note"]')?.textContent).toContain('pickup pincode 411001 is not mapped');
+    expect(el.textContent).toContain('1 without a shipment number yet');
+    expect(el.querySelectorAll('[role="note"]').length).toBe(1);
+  });
+});
