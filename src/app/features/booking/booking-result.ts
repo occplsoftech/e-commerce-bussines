@@ -41,11 +41,21 @@ import { CourierLogo } from '@shared/components/courier-logo';
               <p>{{ b.providerName }} may have accepted this booking. Our team is confirming it. Please do not book it again.</p>
             }
             @if (b.status !== 'FAILED') {
-              <button type="button" class="refpill" (click)="copy(b.bookingReference || b.bookingId)" aria-label="Copy booking reference">
-                <span class="refpill__k">Reference</span>
-                <span class="refpill__v">{{ b.bookingReference || shortId(b.bookingId) }}</span>
-                <ecb-icon [name]="copied() ? 'check_circle' : 'content_copy'" />
-              </button>
+              @if (b.trackingNumber) {
+                <!-- The number the customer tracks with and quotes; the pickup reference is shown under it. -->
+                <button type="button" class="refpill" (click)="copy(b.trackingNumber)" aria-label="Copy tracking number">
+                  <span class="refpill__k">Tracking no.</span>
+                  <span class="refpill__v">{{ b.trackingNumber }}</span>
+                  <ecb-icon [name]="copied() ? 'check_circle' : 'content_copy'" />
+                </button>
+                @if (b.bookingReference) { <p class="refsub">Pickup reference {{ b.bookingReference }}</p> }
+              } @else {
+                <button type="button" class="refpill" (click)="copy(b.bookingReference || b.bookingId)" aria-label="Copy booking reference">
+                  <span class="refpill__k">Reference</span>
+                  <span class="refpill__v">{{ b.bookingReference || shortId(b.bookingId) }}</span>
+                  <ecb-icon [name]="copied() ? 'check_circle' : 'content_copy'" />
+                </button>
+              }
             }
           </header>
 
@@ -145,6 +155,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .refpill__k { font:700 calc(.68rem + 3px) var(--font-sans); letter-spacing:.12em; text-transform:uppercase; color:var(--content-muted); }
     .refpill__v { font:800 calc(1.15rem + 3px) ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.04em; }
     .refpill ecb-icon { color:var(--occpl-color-primary); }
+    .refsub { margin:8px 0 0; font:600 calc(.8rem + 3px) var(--font-sans); opacity:.85; }
 
     /* the waybill: a ticket with a tear-off stub */
     .waybill { display:grid; grid-template-columns:minmax(0,1fr) 240px; margin-top:14px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-md); border:1px solid var(--surface-border); position:relative; }
@@ -238,9 +249,10 @@ export class BookingResult implements OnInit {
     return /air|prm|premium|express/i.test(`${b.transportMode ?? ''} ${b.serviceName ?? ''}`) ? 'flight' : 'local_shipping';
   }
 
-  /** A barcode-style strip drawn from the reference, so every ticket looks its own (decorative, not scannable). */
+  /** A barcode-style strip drawn from the tracking number (else the reference), so every ticket looks its own (decorative, not
+   *  scannable). */
   protected readonly bars = computed(() => {
-    const text = this.booking()?.bookingReference || this.booking()?.bookingId || 'OCCPL';
+    const text = this.booking()?.trackingNumber || this.booking()?.bookingReference || this.booking()?.bookingId || 'OCCPL';
     const rects: { x: number; w: number }[] = [];
     let x = 0;
     for (const ch of text) {
