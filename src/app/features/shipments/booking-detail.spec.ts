@@ -272,8 +272,9 @@ describe('BookingDetail', () => {
       { kind: 'POD', label: 'POD document', url: 'https://signed/pod.pdf', pdf: true, at: null }] } });
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(Array.from(el.querySelectorAll('ecb-pod-files a')).map((a) => a.getAttribute('href')))
-      .toEqual(['https://signed/proof.jpg', 'https://signed/sign.png', 'https://signed/pod.pdf']);
+    expect(Array.from(el.querySelectorAll('ecb-pod-files .tile img')).map((i) => i.getAttribute('src')))
+      .toEqual(['https://signed/proof.jpg', 'https://signed/sign.png']);
+    expect(Array.from(el.querySelectorAll('ecb-pod-files a')).map((a) => a.getAttribute('href'))).toEqual(['https://signed/pod.pdf']);
     expect(el.textContent).toContain('Proof photo');
   });
 

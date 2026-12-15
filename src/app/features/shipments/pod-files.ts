@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Icon } from '@shared/components/icon';
 import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
 
 /**
  * Every proof-of-delivery file of a shipment: delivery photos, the receiver's signature, proof photos and POD/proof documents
- * uploaded by the delivery operator or the branch. Images show as thumbnails, PDFs and HEIC as a file tile. Clicking one downloads
- * it (the server's link asks the browser to save it); the page stays where it is.
+ * uploaded by the delivery operator or the branch. Images show as thumbnails: clicking one opens it large in a popup (with Download,
+ * and arrows between the pictures). PDFs and HEIC show as a file tile that downloads in place; the page stays where it is.
  */
 @Component({
   selector: 'ecb-pod-files',
@@ -17,26 +17,61 @@ import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
       <ul class="pod-files" aria-label="Proof of delivery files">
         @for (f of shown(); track f.url) {
           <li>
-            <a [href]="f.downloadUrl || f.url" [attr.download]="f.filename || ''" [attr.aria-label]="'Download ' + f.label">
-              @if (showsAsImage(f)) { <img [src]="f.url" [alt]="f.label" loading="lazy" (error)="failed(f.url)" /> }
-              @else { <span class="pdf"><ecb-icon name="description" /> {{ f.pdf ? 'PDF' : 'File' }}</span> }
-              <span class="lbl">{{ f.label }} <ecb-icon name="download" /></span>
-              @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
-            </a>
+            @if (showsAsImage(f)) {
+              <button type="button" class="tile" (click)="open(f)" [attr.aria-label]="'View ' + f.label">
+                <img [src]="f.url" [alt]="f.label" loading="lazy" (error)="failed(f.url)" />
+                <span class="lbl">{{ f.label }} <ecb-icon name="visibility" /></span>
+                @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
+              </button>
+            } @else {
+              <a class="tile" [href]="f.downloadUrl || f.url" [attr.download]="f.filename || ''" [attr.aria-label]="'Download ' + f.label">
+                <span class="pdf"><ecb-icon name="description" /> {{ f.pdf ? 'PDF' : 'File' }}</span>
+                <span class="lbl">{{ f.label }} <ecb-icon name="download" /></span>
+                @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
+              </a>
+            }
           </li>
         }
       </ul>
+      @if (viewing(); as v) {
+        <div class="pod-viewer" role="dialog" aria-modal="true" [attr.aria-label]="v.label" (click)="close()">
+          <figure (click)="$event.stopPropagation()">
+            <header>
+              <span class="title">{{ v.label }}@if (v.at) { <small> · {{ v.at | date: 'd MMM, h:mm a' }}</small> }</span>
+              <a class="btn" [href]="v.downloadUrl || v.url" [attr.download]="v.filename || ''"><ecb-icon name="download" /> Download</a>
+              <button type="button" class="btn icon" (click)="close()" aria-label="Close"><ecb-icon name="close" /></button>
+            </header>
+            <div class="stage">
+              @if (images().length > 1) { <button type="button" class="nav prev" (click)="step(-1)" aria-label="Previous picture"><ecb-icon name="chevron_left" /></button> }
+              <img [src]="v.url" [alt]="v.label" (error)="failed(v.url); close()" />
+              @if (images().length > 1) { <button type="button" class="nav next" (click)="step(1)" aria-label="Next picture"><ecb-icon name="chevron_right" /></button> }
+            </div>
+            @if (images().length > 1) { <figcaption>{{ index() + 1 }} of {{ images().length }}</figcaption> }
+          </figure>
+        </div>
+      }
     } @else {
       <p class="text-caption">No photo, signature or proof has been uploaded yet.</p>
     }
   `,
   styles: [`
     .pod-files { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:12px; }
-    .pod-files a { display:flex; flex-direction:column; gap:4px; text-decoration:none; color:var(--content-muted); font:500 15px var(--font-sans); }
+    .tile { display:flex; width:100%; padding:0; border:0; background:none; cursor:pointer; text-align:left; flex-direction:column; gap:4px; text-decoration:none; color:var(--content-muted); font:500 15px var(--font-sans); }
     .pod-files img, .pdf { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; border:1px solid var(--surface-border); background:#fff; }
     .pdf { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--content-default, inherit); font:700 16px var(--font-sans); }
     .lbl { color:var(--content-default, inherit); font-weight:600; display:flex; align-items:center; gap:4px; }
     .at { font-size:14px; }
+    .pod-viewer { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .pod-viewer figure { margin:0; background:var(--surface-card, #fff); border-radius:12px; max-width:min(960px, 100%); max-height:100%; display:flex; flex-direction:column; overflow:hidden; }
+    .pod-viewer header { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--surface-border); }
+    .pod-viewer .title { flex:1; font:600 16px var(--font-sans); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pod-viewer small { font-weight:400; color:var(--content-muted); }
+    .pod-viewer .btn { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:8px; border:1px solid var(--surface-border); background:none; color:inherit; text-decoration:none; font:600 14px var(--font-sans); cursor:pointer; }
+    .pod-viewer .stage { position:relative; display:flex; align-items:center; justify-content:center; background:#111; min-height:0; }
+    .pod-viewer .stage img { max-width:100%; max-height:calc(100vh - 140px); object-fit:contain; display:block; }
+    .pod-viewer .nav { position:absolute; top:50%; transform:translateY(-50%); border:0; border-radius:50%; width:40px; height:40px; background:rgba(255,255,255,.85); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .pod-viewer .prev { left:8px; } .pod-viewer .next { right:8px; }
+    .pod-viewer figcaption { text-align:center; padding:6px; font-size:14px; color:var(--content-muted); }
   `]
 })
 export class PodFiles {
@@ -49,6 +84,32 @@ export class PodFiles {
   showsAsImage(f: PodFile): boolean { return isImage(f) && !this.broken().has(f.url); }
 
   failed(url: string): void { this.broken.update((s) => new Set(s).add(url)); }
+
+  /** The pictures the popup steps through, in the order shown. */
+  readonly images = computed(() => this.shown().filter((f) => this.showsAsImage(f)));
+  private readonly viewingUrl = signal<string | null>(null);
+  /** The picture open in the popup, if any. */
+  readonly viewing = computed(() => this.images().find((f) => f.url === this.viewingUrl()) ?? null);
+  readonly index = computed(() => this.images().findIndex((f) => f.url === this.viewingUrl()));
+
+  open(f: PodFile): void { this.viewingUrl.set(f.url); }
+
+  close(): void { this.viewingUrl.set(null); }
+
+  /** Moves to the previous (-1) or next (1) picture, wrapping around. */
+  step(by: number): void {
+    const imgs = this.images();
+    if (!imgs.length || !this.viewing()) return;
+    this.viewingUrl.set(imgs[(this.index() + by + imgs.length) % imgs.length].url);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKey(e: KeyboardEvent): void {
+    if (!this.viewing()) return;
+    if (e.key === 'Escape') this.close();
+    else if (e.key === 'ArrowLeft') this.step(-1);
+    else if (e.key === 'ArrowRight') this.step(1);
+  }
 }
 
 /** The file "Download POD" saves: the POD document if one was attached, else the delivery photo, else the newest file. */

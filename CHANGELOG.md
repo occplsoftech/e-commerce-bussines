@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-15 (POD image popup)
+
+- Proof of delivery: clicking a photo or signature opens it large in a popup with a Download button; arrows (and the ← →
+  keys) step between the pictures, and Esc, Close or a click outside shuts it. PDFs and other files still download in place.
+
 ## Unreleased — 2026-12-15 (POD download)
 
 - Proof of delivery: clicking a file or "Download POD" saves the file straight away; no new page or tab opens. "Download POD"
