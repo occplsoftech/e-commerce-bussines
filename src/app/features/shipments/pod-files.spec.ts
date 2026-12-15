@@ -16,20 +16,64 @@ describe('PodFiles', () => {
     expect(podFiles({ ...base, photoUrl: null, signatureUrl: null })).toEqual([]);
   });
 
-  it('shows images as thumbnails and PDFs as tiles; each downloads in place with its file name', () => {
+  it('shows images as thumbnails that open in a popup; PDFs are tiles that download in place with their file name', () => {
     const fixture = TestBed.createComponent(PodFiles);
     fixture.componentRef.setInput('pod', { ...base, files: [
       { kind: 'PHOTO', label: 'Delivery photo', url: 'https://p.jpg', pdf: false, at: '2026-12-02T05:00:00Z',
         downloadUrl: 'https://dl/p.jpg', filename: 'POD-2611-1.jpg' },
-      { kind: 'POD', label: 'POD document', url: 'https://d.pdf', pdf: true, at: null }] });
+      { kind: 'POD', label: 'POD document', url: 'https://d.pdf', pdf: true, at: null, downloadUrl: 'https://dl/d.pdf', filename: 'POD-2611-2.pdf' }] });
     fixture.detectChanges();
-    const links = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://dl/p.jpg', 'https://d.pdf']);
-    expect(links[0].getAttribute('download')).toBe('POD-2611-1.jpg');
-    expect(links.every((a) => a.target === '')).toBe(true);
-    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe('https://p.jpg');
-    expect(fixture.nativeElement.querySelectorAll('img').length).toBe(1);
-    expect(fixture.nativeElement.textContent).toContain('PDF');
+    const el = fixture.nativeElement as HTMLElement;
+    const links = Array.from(el.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://dl/d.pdf']);
+    expect(links[0].getAttribute('download')).toBe('POD-2611-2.pdf');
+    expect(links[0].target).toBe('');
+    expect(el.querySelector('img')!.getAttribute('src')).toBe('https://p.jpg');
+    expect(el.textContent).toContain('PDF');
+    expect(el.querySelector('[role=dialog]')).toBeNull();
+
+    (el.querySelector('button.tile') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const dialog = el.querySelector('[role=dialog]') as HTMLElement;
+    expect(dialog.getAttribute('aria-label')).toBe('Delivery photo');
+    expect(dialog.querySelector('.stage img')!.getAttribute('src')).toBe('https://p.jpg');
+    const dl = dialog.querySelector('a') as HTMLAnchorElement;
+    expect(dl.getAttribute('href')).toBe('https://dl/p.jpg');
+    expect(dl.getAttribute('download')).toBe('POD-2611-1.jpg');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')).toBeNull();
+  });
+
+  it('the popup steps between pictures with the arrows and closes from the backdrop or Close', () => {
+    const fixture = TestBed.createComponent(PodFiles);
+    const img = (n: number) => ({ kind: 'PHOTO' as const, label: 'Photo ' + n, url: `https://p${n}.jpg`, pdf: false, at: null });
+    fixture.componentRef.setInput('pod', { ...base, files: [img(1), img(2), img(3)] });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelectorAll('button.tile')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const src = () => el.querySelector('.stage img')!.getAttribute('src');
+    expect(src()).toBe('https://p3.jpg');
+    expect(el.querySelector('figcaption')!.textContent).toContain('3 of 3');
+    (el.querySelector('.nav.next') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(src()).toBe('https://p1.jpg');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+    expect(src()).toBe('https://p3.jpg');
+    (el.querySelector('figure') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')).not.toBeNull();
+    (el.querySelector('[aria-label=Close]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')).toBeNull();
+    (el.querySelectorAll('button.tile')[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (el.querySelector('[role=dialog]') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')).toBeNull();
   });
 
   it('says when nothing was uploaded', () => {
