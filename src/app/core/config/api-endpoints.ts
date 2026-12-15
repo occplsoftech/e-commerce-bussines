@@ -36,6 +36,7 @@ export const API = {
     bookingReschedule: (id: string) => `/customer-portal/bookings/${encodeURIComponent(id)}/reschedule`,
     bookingCancel: (id: string) => `/customer-portal/bookings/${encodeURIComponent(id)}/cancel`,
     bookingLabel: (id: string) => `/customer-portal/bookings/${encodeURIComponent(id)}/label`,
+    branchShipments: '/customer-portal/branch-shipments',
     shipmentTracking: (id: string) => `/customer-portal/shipments/${encodeURIComponent(id)}/tracking`,
     courierLogos: '/customer-portal/courier-logos',
     kyc: '/customer-portal/kyc',

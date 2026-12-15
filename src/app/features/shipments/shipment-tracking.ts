@@ -6,17 +6,18 @@ import { PortalService } from '@core/services/portal.service';
 import { ShipmentTracking as Tracking } from '@core/models/portal.model';
 import { STATUS_VIEW } from '@shared/utils/shipment-status';
 import { TrackingTimeline, TimelineItem } from './tracking-timeline';
+import { PodFiles } from './pod-files';
 
 /** A shipment booked for the customer at an OCCPL counter: its current status and history. */
 @Component({
   selector: 'ecb-shipment-tracking',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, RouterLink, DatePipe, TrackingTimeline],
+  imports: [Icon, RouterLink, DatePipe, TrackingTimeline, PodFiles],
   template: `
     <section class="page">
       <div class="page__head" data-icon="location_on">
         <div>
-          <a class="back" routerLink="/dashboard"><ecb-icon name="arrow_back" /> Dashboard</a>
+          <a class="back" routerLink="/shipments" [queryParams]="{ tab: 'branch' }"><ecb-icon name="arrow_back" /> Shipments</a>
           <h1 class="text-display">Track shipment</h1>
         </div>
       </div>
@@ -35,6 +36,15 @@ import { TrackingTimeline, TimelineItem } from './tracking-timeline';
           </dl>
           <ecb-tracking-timeline [items]="items()" />
         </article>
+        @if (d.proofOfDelivery; as pod) {
+          <article class="app-card box">
+            <h2 class="text-h2">Proof of delivery</h2>
+            @if (pod.deliveredTo || pod.deliveredAt) {
+              <p class="who">Delivered to <strong>{{ pod.deliveredTo || 'the receiver' }}</strong>@if (pod.deliveredAt) { on {{ pod.deliveredAt | date: 'EEE, d MMM yyyy, h:mm a' }} }</p>
+            }
+            <ecb-pod-files [pod]="pod" />
+          </article>
+        }
       } @else if (!error()) {
         <p class="text-caption">Loading…</p>
       }
@@ -43,7 +53,8 @@ import { TrackingTimeline, TimelineItem } from './tracking-timeline';
   styles: [`
     .back { display:inline-flex; align-items:center; gap:4px; font:600 16px var(--font-sans); color:var(--content-muted); text-decoration:none; }
     .back ecb-icon { font-size:21px; }
-    .box { padding:20px; display:flex; flex-direction:column; gap:16px; max-width:760px; }
+    .box { padding:20px; display:flex; flex-direction:column; gap:16px; max-width:760px; margin-bottom:16px; }
+    .who { margin:0; font:500 17px var(--font-sans); }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     h2 { margin:0; }
     .facts { margin:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:12px 16px; }

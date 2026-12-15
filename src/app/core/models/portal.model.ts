@@ -319,6 +319,8 @@ export interface TrackingView {
 export interface ShipmentTracking {
   shipment: PortalShipment;
   steps: { status: ShipmentStatus; at: string; location: string | null }[];
+  /** Present once delivered, or once a POD/proof file was uploaded. */
+  proofOfDelivery?: ProofOfDelivery | null;
 }
 
 /** The rate calculator's input: two pincodes and a package. Dimensions are optional. */
@@ -380,4 +382,9 @@ export interface BookingPhoto { id: string; kind: 'PARCEL' | 'DOCUMENT'; fileNam
 export interface ProofOfDelivery {
   shipmentNumber: string | null; trackingNumber: string | null; deliveredTo: string | null; deliveredAt: string | null;
   photoUrl: string | null; signatureUrl: string | null; photoPending: boolean;
+  /** Every POD file uploaded (delivery photos, signature, proof photos, POD/proof documents), newest first; links work for 15 minutes. */
+  files?: PodFile[];
 }
+
+/** One uploaded POD file. */
+export interface PodFile { kind: 'PHOTO' | 'SIGNATURE' | 'PROOF' | 'POD'; label: string; url: string; pdf: boolean; at: string | null; }

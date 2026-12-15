@@ -10,6 +10,7 @@ import { shipmentStatusView } from '@shared/utils/booking-status';
 import { errorMessage, saveBlob } from '@shared/utils/http-error';
 import { TransportModePipe } from '@features/booking/transport-mode.pipe';
 import { PaymentLabelPipe } from '@features/booking/payment-mode.pipe';
+import { PodFiles, podFiles } from './pod-files';
 import { TrackingTimeline } from './tracking-timeline';
 import { ShipmentProgress } from './shipment-progress';
 import { LabelSheet } from '@features/booking/label-sheet';
@@ -28,7 +29,7 @@ function isoDate(days: number): string {
 @Component({
   selector: 'ecb-booking-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CourierLogo, Icon, RouterLink, CurrencyPipe, DatePipe, DecimalPipe, TransportModePipe, PaymentLabelPipe, TrackingTimeline, ShipmentProgress, LabelSheet, BookingPhotos],
+  imports: [CourierLogo, Icon, RouterLink, CurrencyPipe, DatePipe, DecimalPipe, TransportModePipe, PaymentLabelPipe, TrackingTimeline, ShipmentProgress, LabelSheet, BookingPhotos, PodFiles],
   template: `
     <section class="page">
       <div class="page__head" data-icon="description">
@@ -151,15 +152,8 @@ function isoDate(days: number): string {
                   <h2 class="text-h2">Proof of delivery</h2>
                   <button class="btn btn--primary" type="button" (click)="printPod(b, pod)"><ecb-icon name="download" /> Download POD</button>
                 </div>
-                <p class="pod__who">Delivered to <strong>{{ pod.deliveredTo || 'the receiver' }}</strong>@if (pod.deliveredAt) { on {{ pod.deliveredAt | date: 'EEE, d MMM yyyy, h:mm a' }} }</p>
-                @if (pod.photoUrl || pod.signatureUrl) {
-                  <div class="pod__imgs">
-                    @if (pod.photoUrl) { <a [href]="pod.photoUrl" target="_blank" rel="noopener"><img [src]="pod.photoUrl" alt="Delivery photo" /><span>Photo</span></a> }
-                    @if (pod.signatureUrl) { <a [href]="pod.signatureUrl" target="_blank" rel="noopener"><img [src]="pod.signatureUrl" alt="Receiver's signature" /><span>Signature</span></a> }
-                  </div>
-                } @else if (pod.photoPending) {
-                  <p class="text-caption">The delivery photo is being checked. It appears here once approved.</p>
-                }
+                @if (pod.deliveredTo || pod.deliveredAt) { <p class="pod__who">Delivered to <strong>{{ pod.deliveredTo || 'the receiver' }}</strong>@if (pod.deliveredAt) { on {{ pod.deliveredAt | date: 'EEE, d MMM yyyy, h:mm a' }} }</p> }
+                <ecb-pod-files [pod]="pod" />
               </article>
             }
             @if (b.deliveryIssue; as d) {
@@ -338,19 +332,20 @@ export class BookingDetail implements OnInit {
     const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
     const when = pod.deliveredAt ? new Date(pod.deliveredAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     const party = (p: BookingParty | null | undefined) => p ? `${esc(p.name)}<br>${esc(p.phone)}<br>${esc(p.address)}<br>${esc([p.city, p.pincode].filter(Boolean).join(' '))}` : '—';
+    const images = podFiles(pod).filter((f) => !f.pdf);
     const img = (url: string | null, label: string) => url ? `<figure><img src="${esc(url)}" alt="${label}"><figcaption>${label}</figcaption></figure>` : '';
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>POD ${esc(b.trackingNumber || pod.shipmentNumber)}</title>
 <style>body{font:14px/1.5 Arial,sans-serif;color:#111;margin:24px}h1{font-size:23px;margin:0 0 4px}.muted{color:#555}
 table{width:100%;border-collapse:collapse;margin:16px 0}td{border:1px solid #bbb;padding:8px 10px;vertical-align:top;width:50%}
-th{text-align:left;font-size:15px;text-transform:uppercase;color:#555;padding:4px 0}.imgs{display:flex;gap:16px}
+th{text-align:left;font-size:15px;text-transform:uppercase;color:#555;padding:4px 0}.imgs{display:flex;gap:16px;flex-wrap:wrap}
 figure{margin:0}img{width:260px;height:260px;object-fit:contain;border:1px solid #bbb}figcaption{font-size:15px;color:#555}
 @page{size:A4;margin:14mm}</style></head><body>
 <h1>Proof of delivery</h1><div class="muted">${esc(this.runtime().companyName)}</div>
 <table><tr><td><b>AWB / Tracking no.</b><br>${esc(b.trackingNumber || pod.trackingNumber || '—')}</td><td><b>Shipment no.</b><br>${esc(pod.shipmentNumber || '—')}</td></tr>
 <tr><td><b>Delivered to</b><br>${esc(pod.deliveredTo || '—')}</td><td><b>Delivered on</b><br>${esc(when)}</td></tr>
 <tr><td><b>From</b><br>${party(b.pickup)}</td><td><b>To</b><br>${party(b.delivery)}</td></tr></table>
-<div class="imgs">${img(pod.photoUrl, 'Delivery photo')}${img(pod.signatureUrl, "Receiver's signature")}</div>
-${!pod.photoUrl && !pod.signatureUrl ? '<p class="muted">No photo or signature on record.</p>' : ''}
+<div class="imgs">${images.map((f) => img(f.url, esc(f.label))).join('')}</div>
+${images.length ? '' : '<p class="muted">No photo or signature on record.</p>'}
 <p class="muted">Generated ${esc(new Date().toLocaleString('en-IN'))}</p>
 <script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`;
     const w = window.open('', '_blank');
