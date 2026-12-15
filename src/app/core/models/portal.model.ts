@@ -387,4 +387,8 @@ export interface ProofOfDelivery {
 }
 
 /** One uploaded POD file. */
-export interface PodFile { kind: 'PHOTO' | 'SIGNATURE' | 'PROOF' | 'POD'; label: string; url: string; pdf: boolean; at: string | null; }
+export interface PodFile {
+  kind: 'PHOTO' | 'SIGNATURE' | 'PROOF' | 'POD'; label: string; url: string; pdf: boolean; at: string | null;
+  /** A link that saves the file as `filename` instead of opening it (older servers: absent, `url` is used). */
+  downloadUrl?: string | null; filename?: string | null;
+}

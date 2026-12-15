@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -276,22 +277,30 @@ describe('BookingDetail', () => {
     expect(el.textContent).toContain('Proof photo');
   });
 
-  it('prints a POD sheet with the details, escaping what the customer or receiver typed', () => {
+  it('Download POD saves the POD document in place: no window or tab opens', () => {
     const fixture = create('BOOKED');
     http.expectOne('/api/v1/customer-portal/bookings/b1/tracking').flush({ data: { available: false, events: [], retrievedAt: '' } });
-    let written = '';
-    const fake = { document: { open: () => undefined, write: (h: string) => { written += h; }, close: () => undefined } };
-    const original = window.open;
-    window.open = (() => fake) as unknown as typeof window.open;
+    fixture.componentInstance.booking.set({ ...fixture.componentInstance.booking()!, proofOfDelivery: { ...pod, files: [
+      { kind: 'PHOTO', label: 'Delivery photo', url: 'https://signed/photo.jpg', pdf: false, at: null,
+        downloadUrl: 'https://dl/photo.jpg', filename: 'POD-2611-1.jpg' },
+      { kind: 'POD', label: 'POD document', url: 'https://signed/pod.pdf', pdf: true, at: null,
+        downloadUrl: 'https://dl/pod.pdf', filename: 'POD-2611-2.pdf' }] } });
+    fixture.detectChanges();
+    const open = vi.spyOn(window, 'open');
+    let clicked: HTMLAnchorElement | null = null;
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { clicked = this; });
     try {
-      fixture.componentInstance.printPod(fixture.componentInstance.booking()!, pod);
+      const btn = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'))
+        .find((x) => x.textContent?.includes('Download POD')) as HTMLButtonElement;
+      btn.click();
     } finally {
-      window.open = original;
+      click.mockRestore();
     }
-    expect(written).toContain('Proof of delivery');
-    expect(written).toContain('PUN-000001');
-    expect(written).toContain('Ravi &lt;b&gt;');
-    expect(written).toContain('https://signed/photo.jpg');
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+    expect(clicked!.getAttribute('href')).toBe('https://dl/pod.pdf');
+    expect(clicked!.download).toBe('POD-2611-2.pdf');
+    expect(clicked!.target).toBe('');
   });
 
   it('shows the COD amount and whether it was collected and credited to the wallet', () => {

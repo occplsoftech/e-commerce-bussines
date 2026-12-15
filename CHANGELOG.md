@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-15 (POD download)
+
+- Proof of delivery: clicking a file or "Download POD" saves the file straight away; no new page or tab opens. "Download POD"
+  saves the POD document if one was attached, else the delivery photo, else the newest file (file name `POD-<tracking no.>-<n>`).
+  The branch-shipment tracking page has the button too. Needs courier-service's POD `downloadUrl`/`filename`.
+- A POD file the browser cannot show as a picture (HEIC from a phone, or a link that does not load) shows as a "File" tile
+  instead of a broken image.
+
 ## Unreleased — 2026-12-15
 
 - Shipments: two tabs, "Booked in the portal" and "Booked at branch" (TBB/counter bookings for the customer, by booking date,
