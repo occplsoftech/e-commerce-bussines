@@ -262,13 +262,18 @@ describe('BookingDetail', () => {
     expect(el.querySelector('img[alt="Delivery photo"]')?.getAttribute('src')).toBe('https://signed/photo.jpg');
   });
 
-  it('says the photo is being checked until the POD is approved', () => {
+  it('shows every uploaded POD file: photos, signature, proof photos and documents', () => {
     const fixture = create('BOOKED');
     http.expectOne('/api/v1/customer-portal/bookings/b1/tracking').flush({ data: { available: false, events: [], retrievedAt: '' } });
-    fixture.componentInstance.booking.set({ ...fixture.componentInstance.booking()!,
-      proofOfDelivery: { ...pod, photoUrl: null, photoPending: true } });
+    fixture.componentInstance.booking.set({ ...fixture.componentInstance.booking()!, proofOfDelivery: { ...pod, files: [
+      { kind: 'PROOF', label: 'Proof photo', url: 'https://signed/proof.jpg', pdf: false, at: null },
+      { kind: 'SIGNATURE', label: "Receiver's signature", url: 'https://signed/sign.png', pdf: false, at: null },
+      { kind: 'POD', label: 'POD document', url: 'https://signed/pod.pdf', pdf: true, at: null }] } });
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('being checked');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(Array.from(el.querySelectorAll('ecb-pod-files a')).map((a) => a.getAttribute('href')))
+      .toEqual(['https://signed/proof.jpg', 'https://signed/sign.png', 'https://signed/pod.pdf']);
+    expect(el.textContent).toContain('Proof photo');
   });
 
   it('prints a POD sheet with the details, escaping what the customer or receiver typed', () => {

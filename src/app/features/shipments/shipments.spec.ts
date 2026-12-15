@@ -124,4 +124,36 @@ describe('Shipments', () => {
     expect(text).not.toContain('₹');
     expect(text).toContain('AWB1');
   });
+
+  it('shows the tracking number first, as a link to the booking\'s tracking page', () => {
+    const fixture = create();
+    list().flush({ data: { ...empty, content: [row], totalElements: 1, totalPages: 1 } });
+    fixture.detectChanges();
+    const heads = Array.from(fixture.nativeElement.querySelectorAll('thead th') as NodeListOf<HTMLElement>).map((h) => h.textContent?.trim());
+    expect(heads[0]).toBe('Tracking no.');
+    const link = fixture.nativeElement.querySelector('tbody tr td a') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('AWB1');
+    expect(link.getAttribute('href')).toBe('/shipments/b1');
+  });
+
+  it('?tab=branch lists the shipments booked at a branch, each tracking number linking to its tracking page', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ tab: 'branch' }) } } }]
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Shipments);
+    fixture.detectChanges();
+    const req = http.expectOne((r) => r.url === '/api/v1/customer-portal/branch-shipments');
+    expect(req.request.params.keys()).toEqual(['page', 'size']);
+    req.flush({ data: { ...empty, totalElements: 1, totalPages: 1, content: [{ id: 's1', shipmentNumber: 'PUN-1', trackingNumber: '2611',
+      bookingDate: '2026-12-01', status: 'DELIVERED', receiverName: 'Ravi', packages: 2, chargeableWeight: 1, expectedDeliveryDate: null,
+      createdAt: '2026-12-01T05:00:00Z' }] } });
+    fixture.detectChanges();
+    http.expectNone(base);
+    const link = fixture.nativeElement.querySelector('tbody tr td a') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('2611');
+    expect(link.getAttribute('href')).toBe('/shipments/track/s1');
+    expect(fixture.nativeElement.textContent).toContain('Delivered');
+  });
 });

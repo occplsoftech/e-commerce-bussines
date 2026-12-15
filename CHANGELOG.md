@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-15
+
+- Shipments: two tabs, "Booked in the portal" and "Booked at branch" (TBB/counter bookings for the customer, by booking date,
+  `?tab=branch`). In both the tracking number is the first column and opens the shipment's tracking page.
+- Proof of delivery (booking page and branch-shipment tracking page) shows every file uploaded: delivery photos, signature, proof
+  photos and POD/proof documents (PDFs as links), each opening full size; no waiting for POD approval. The printed POD sheet
+  includes every photo. Needs courier-service's `branch-shipments` endpoint and POD `files`.
+
 ## Unreleased — 2026-12-08
 
 - Bulk booking: a shipment that is booked but has no shipment number yet (it became a pickup request the branch numbers when it

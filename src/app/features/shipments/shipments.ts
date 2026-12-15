@@ -10,6 +10,7 @@ import { DELIVERY_STAGE_VIEW, shipmentStatusView } from '@shared/utils/booking-s
 import { CourierLogo } from '@shared/components/courier-logo';
 import { CustomerNameStore } from '@core/services/customer-name.store';
 import { errorMessage, saveBlob } from '@shared/utils/http-error';
+import { BranchShipments } from './branch-shipments';
 
 /** Booking statuses; "Submitting" covers both of the server's in-flight states. */
 const STATUSES: { value: string; label: string }[] = [
@@ -30,20 +31,28 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
 @Component({
   selector: 'ecb-shipments',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CourierLogo, Icon, RouterLink, FormsModule, DatePipe, CurrencyPipe],
+  imports: [CourierLogo, Icon, RouterLink, FormsModule, DatePipe, CurrencyPipe, BranchShipments],
   template: `
     <section class="page">
       <div class="page__head" data-icon="local_shipping">
         <div>
           <h1 class="text-display">Shipments</h1>
-          <p class="text-caption">Bookings you made here. Open one to track it or download its label.</p>
+          <p class="text-caption">Click a tracking number to track the shipment and see its proof of delivery.</p>
         </div>
         <div class="page__actions">
-          <button type="button" class="btn btn--ghost" (click)="exportExcel()" [disabled]="exporting()"><ecb-icon name="download" /> {{ exporting() ? 'Preparing…' : 'Export to Excel' }}</button>
+          @if (tab() === 'portal') { <button type="button" class="btn btn--ghost" (click)="exportExcel()" [disabled]="exporting()"><ecb-icon name="download" /> {{ exporting() ? 'Preparing…' : 'Export to Excel' }}</button> }
           <a class="btn btn--primary" routerLink="/book"><ecb-icon name="add" /> Book a shipment</a>
         </div>
       </div>
 
+      <div class="tabs" role="tablist" aria-label="Which shipments">
+        <button type="button" role="tab" class="tab" [class.tab--on]="tab() === 'portal'" [attr.aria-selected]="tab() === 'portal'" (click)="showTab('portal')">Booked in the portal</button>
+        <button type="button" role="tab" class="tab" [class.tab--on]="tab() === 'branch'" [attr.aria-selected]="tab() === 'branch'" (click)="showTab('branch')">Booked at branch</button>
+      </div>
+
+      @if (tab() === 'branch') {
+        <ecb-branch-shipments />
+      } @else {
       @if (exportError()) { <p class="alert alert--error" role="alert">{{ exportError() }}</p> }
       <form class="app-card filters" role="search" aria-label="Filter shipments" (submit)="$event.preventDefault()">
         <div class="field">
@@ -98,17 +107,17 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Booked</th><th>Courier</th><th>Route</th><th>Recipient</th><th>Tracking no.</th>@if (showAmounts()) { <th class="num">Amount</th> }<th>Status</th></tr>
+                <tr><th>Tracking no.</th><th>Booked</th><th>Courier</th><th>Route</th><th>Recipient</th>@if (showAmounts()) { <th class="num">Amount</th> }<th>Status</th></tr>
               </thead>
               <tbody>
                 @for (b of page()!.content; track b.bookingId) {
                   <tr>
-                    <td><a class="open" [routerLink]="['/shipments', b.bookingId]">{{ b.createdAt | date: 'mediumDate' }}</a>
+                    <td class="mono"><a class="open" [routerLink]="['/shipments', b.bookingId]" [attr.aria-label]="'Track ' + (b.trackingNumber || 'this booking')">{{ b.trackingNumber || 'Not issued yet' }}</a></td>
+                    <td>{{ b.createdAt | date: 'mediumDate' }}
                       <div class="sub">{{ b.createdAt | date: 'shortTime' }}</div></td>
                     <td><span class="prov"><ecb-courier-logo [code]="b.providerCode" [name]="b.providerName" style="--logo-size:2rem" /><span>{{ b.providerName }}@if (b.serviceName) { <div class="sub">{{ b.serviceName }}</div> }</span></span></td>
                     <td>{{ b.pickupCity || b.pickupPincode }} → {{ b.deliveryCity || b.deliveryPincode }}</td>
                     <td>{{ b.deliveryName || '—' }}@if (b.returnPickup) { <span class="ret-tag">Return</span> }</td>
-                    <td class="mono">{{ b.trackingNumber || '—' }}</td>
                     @if (showAmounts()) { <td class="num num-tabular">{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</td> }
                     <td><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span>
                       @if (b.deliveryStatus?.location) { <div class="sub">{{ b.deliveryStatus!.location }}</div> }</td>
@@ -121,7 +130,8 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
             @for (b of page()!.content; track b.bookingId) {
               <li>
                 <a [routerLink]="['/shipments', b.bookingId]">
-                  <div class="row"><strong>{{ b.deliveryName || 'Shipment' }}@if (b.returnPickup) { <span class="ret-tag">Return</span> }</strong><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span></div>
+                  <div class="row"><strong class="mono">{{ b.trackingNumber || 'Not issued yet' }}</strong></div>
+                  <div class="row"><span>{{ b.deliveryName || 'Shipment' }}@if (b.returnPickup) { <span class="ret-tag">Return</span> }</span><span [class]="'badge badge--' + view(b).tone">{{ view(b).label }}</span></div>
                   <div class="sub">{{ b.pickupCity || b.pickupPincode }} → {{ b.deliveryCity || b.deliveryPincode }} · {{ b.providerName }}</div>
                   <div class="row sub"><span>{{ b.createdAt | date: 'mediumDate' }}</span>@if (showAmounts()) { <span>{{ b.totalAmount | currency: b.currency : 'symbol' : '1.2-2' }}</span> }</div>
                 </a>
@@ -135,6 +145,7 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
           </nav>
         }
       </article>
+      }
     </section>
   `,
   styles: [`
@@ -147,6 +158,9 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
     @media (max-width: 900px) { .filters { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .filters { grid-template-columns:1fr; } }
     .list { padding:0; overflow:hidden; }
+    .tabs { display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--surface-border); }
+    .tab { background:none; border:0; border-bottom:3px solid transparent; padding:10px 16px; font:600 16px var(--font-sans); color:var(--content-muted); cursor:pointer; }
+    .tab--on { color:var(--occpl-color-link); border-bottom-color:var(--occpl-color-link); }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font:400 17px var(--font-sans); }
     th { text-align:left; font:600 15px var(--font-sans); text-transform:uppercase; letter-spacing:.04em; color:var(--content-muted);
@@ -187,6 +201,8 @@ export class Shipments implements OnInit {
   readonly page = signal<Page<BookingSummary> | null>(null);
   readonly filter = signal<BookingFilter>(EMPTY);
   readonly exporting = signal(false);
+  /** Portal bookings, or shipments booked for the customer at a branch (?tab=branch). */
+  readonly tab = signal<'portal' | 'branch'>('portal');
   readonly exportError = signal('');
 
   /** Every shipment matching the current filters, as an Excel file. */
@@ -205,6 +221,10 @@ export class Shipments implements OnInit {
 
   ngOnInit(): void {
     const q = this.route.snapshot.queryParamMap;
+    if (q.get('tab') === 'branch') {
+      this.tab.set('branch');
+      return;
+    }
     const status = q.get('status') ?? '';
     const delivery = (q.get('delivery') ?? '').toUpperCase();
     const date = (v: string | null) => (v && DATE.test(v) ? v : '');
@@ -270,6 +290,21 @@ export class Shipments implements OnInit {
   }
 
   view(b: BookingSummary) { return shipmentStatusView(b); }
+
+  showTab(tab: 'portal' | 'branch'): void {
+    if (this.tab() === tab) return;
+    this.tab.set(tab);
+    if (tab === 'branch') {
+      this.router.navigate([], { queryParams: { tab: 'branch' }, replaceUrl: true });
+      return;
+    }
+    this.filter.set(EMPTY);
+    this.current = 0;
+    this.page.set(null);
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    this.portal.bookingCouriers().subscribe({ next: (c) => this.couriers.set(c), error: () => undefined });
+    this.load();
+  }
 }
 
 /** yyyy-MM-dd in the browser's local time (an Indian customer's calendar day). */

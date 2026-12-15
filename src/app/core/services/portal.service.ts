@@ -4,7 +4,7 @@ import { ApiService } from './api.service';
 import { API } from '../config/api-endpoints';
 import {
   AddressRequest, EstimateRequest, InternationalCountry, InternationalEstimateRequest, SubCustomer, SubCustomerRequest, Booking, BookingDetail, BookingPhoto, BookingFilter, BookingSummary, Page, PincodeInfo, PortalAddress,
-  DashboardInsights, InsightsPeriod, PortalDashboard, PortalProfile, RateQuote, ShipmentTracking, TrackingView
+  DashboardInsights, InsightsPeriod, PortalDashboard, PortalProfile, PortalShipment, RateQuote, ShipmentTracking, TrackingView
 } from '../models/portal.model';
 import { ShipmentDraft } from '@features/booking/booking-draft.service';
 
@@ -91,6 +91,11 @@ export class PortalService {
   cancelBooking(bookingId: string, reason?: string): Observable<unknown> { return this.api.post<unknown>(API.portal.bookingCancel(bookingId), { reason: reason?.trim() || null }); }
 
   label(bookingId: string): Observable<Blob> { return this.api.blob(API.portal.bookingLabel(bookingId)); }
+
+  /** Shipments booked for the customer at a branch (not in the portal), newest first; from/to are booking dates (yyyy-MM-dd). */
+  branchShipments(from: string, to: string, page: number, size = 20): Observable<Page<PortalShipment>> {
+    return this.api.get<Page<PortalShipment>>(API.portal.branchShipments, { from, to, page, size });
+  }
 
   shipmentTracking(shipmentId: string): Observable<ShipmentTracking> {
     return this.api.get<ShipmentTracking>(API.portal.shipmentTracking(shipmentId));
