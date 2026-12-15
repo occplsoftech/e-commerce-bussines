@@ -3,10 +3,10 @@ import { Icon } from '@shared/components/icon';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PortalService } from '@core/services/portal.service';
-import { ShipmentTracking as Tracking } from '@core/models/portal.model';
+import { PodFile, ProofOfDelivery, ShipmentTracking as Tracking } from '@core/models/portal.model';
 import { STATUS_VIEW } from '@shared/utils/shipment-status';
 import { TrackingTimeline, TimelineItem } from './tracking-timeline';
-import { PodFiles } from './pod-files';
+import { PodFiles, downloadPodFile, mainPodFile } from './pod-files';
 
 /** A shipment booked for the customer at an OCCPL counter: its current status and history. */
 @Component({
@@ -38,7 +38,10 @@ import { PodFiles } from './pod-files';
         </article>
         @if (d.proofOfDelivery; as pod) {
           <article class="app-card box">
-            <h2 class="text-h2">Proof of delivery</h2>
+            <div class="row">
+              <h2 class="text-h2">Proof of delivery</h2>
+              @if (mainFile(pod); as f) { <button class="btn btn--primary" type="button" (click)="download(f)"><ecb-icon name="download" /> Download POD</button> }
+            </div>
             @if (pod.deliveredTo || pod.deliveredAt) {
               <p class="who">Delivered to <strong>{{ pod.deliveredTo || 'the receiver' }}</strong>@if (pod.deliveredAt) { on {{ pod.deliveredAt | date: 'EEE, d MMM yyyy, h:mm a' }} }</p>
             }
@@ -79,4 +82,9 @@ export class ShipmentTracking implements OnInit {
   }
 
   status(d: Tracking) { return STATUS_VIEW[d.shipment.status]; }
+
+  protected mainFile(pod: ProofOfDelivery) { return mainPodFile(pod); }
+
+  /** Saves the POD file in place; no page or tab opens. */
+  download(f: PodFile): void { downloadPodFile(f); }
 }
