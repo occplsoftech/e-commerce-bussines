@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DatePipe } from '@angular/common';
 import { Icon } from '@shared/components/icon';
 import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
 
 /**
  * Every proof-of-delivery file of a shipment: delivery photos, the receiver's signature, proof photos and POD/proof documents
- * uploaded by the delivery operator or the branch. Images show as thumbnails: clicking one opens it large in a popup (with Download,
- * and arrows between the pictures). PDFs and HEIC show as a file tile that downloads in place; the page stays where it is.
+ * uploaded by the delivery operator or the branch. Clicking any file opens it in a popup: pictures large, PDFs in a viewer, other
+ * files (HEIC from phones) with a Download button; arrows step between files. Download saves in place; the page stays where it is.
  */
 @Component({
   selector: 'ecb-pod-files',
@@ -17,19 +18,12 @@ import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
       <ul class="pod-files" aria-label="Proof of delivery files">
         @for (f of shown(); track f.url) {
           <li>
-            @if (showsAsImage(f)) {
-              <button type="button" class="tile" (click)="open(f)" [attr.aria-label]="'View ' + f.label">
-                <img [src]="f.url" [alt]="f.label" loading="lazy" (error)="failed(f.url)" />
-                <span class="lbl">{{ f.label }} <ecb-icon name="visibility" /></span>
-                @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
-              </button>
-            } @else {
-              <a class="tile" [href]="f.downloadUrl || f.url" [attr.download]="f.filename || ''" [attr.aria-label]="'Download ' + f.label">
-                <span class="pdf"><ecb-icon name="description" /> {{ f.pdf ? 'PDF' : 'File' }}</span>
-                <span class="lbl">{{ f.label }} <ecb-icon name="download" /></span>
-                @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
-              </a>
-            }
+            <button type="button" class="tile" (click)="open(f)" [attr.aria-label]="'View ' + f.label">
+              @if (showsAsImage(f)) { <img [src]="f.url" [alt]="f.label" loading="lazy" (error)="failed(f.url)" /> }
+              @else { <span class="pdf"><ecb-icon name="description" /> {{ f.pdf ? 'PDF' : 'File' }}</span> }
+              <span class="lbl">{{ f.label }} <ecb-icon name="visibility" /></span>
+              @if (f.at) { <span class="at">{{ f.at | date: 'd MMM, h:mm a' }}</span> }
+            </button>
           </li>
         }
       </ul>
@@ -42,11 +36,21 @@ import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
               <button type="button" class="btn icon" (click)="close()" aria-label="Close"><ecb-icon name="close" /></button>
             </header>
             <div class="stage">
-              @if (images().length > 1) { <button type="button" class="nav prev" (click)="step(-1)" aria-label="Previous picture"><ecb-icon name="chevron_left" /></button> }
-              <img [src]="v.url" [alt]="v.label" (error)="failed(v.url); close()" />
-              @if (images().length > 1) { <button type="button" class="nav next" (click)="step(1)" aria-label="Next picture"><ecb-icon name="chevron_right" /></button> }
+              @if (shown().length > 1) { <button type="button" class="nav prev" (click)="step(-1)" aria-label="Previous file"><ecb-icon name="chevron_left" /></button> }
+              @if (showsAsImage(v)) {
+                <img [src]="v.url" [alt]="v.label" (error)="failed(v.url)" />
+              } @else if (v.pdf && pdfSrc(); as src) {
+                <iframe class="doc" [src]="src" [title]="v.label"></iframe>
+              } @else {
+                <div class="nopreview">
+                  <ecb-icon name="description" />
+                  <p>This file can't be shown in the browser.</p>
+                  <a class="btn" [href]="v.downloadUrl || v.url" [attr.download]="v.filename || ''"><ecb-icon name="download" /> Download to open it</a>
+                </div>
+              }
+              @if (shown().length > 1) { <button type="button" class="nav next" (click)="step(1)" aria-label="Next file"><ecb-icon name="chevron_right" /></button> }
             </div>
-            @if (images().length > 1) { <figcaption>{{ index() + 1 }} of {{ images().length }}</figcaption> }
+            @if (shown().length > 1) { <figcaption>{{ index() + 1 }} of {{ shown().length }}</figcaption> }
           </figure>
         </div>
       }
@@ -71,6 +75,9 @@ import { PodFile, ProofOfDelivery } from '@core/models/portal.model';
     .pod-viewer .stage img { max-width:100%; max-height:calc(100vh - 140px); object-fit:contain; display:block; }
     .pod-viewer .nav { position:absolute; top:50%; transform:translateY(-50%); border:0; border-radius:50%; width:40px; height:40px; background:rgba(255,255,255,.85); cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .pod-viewer .prev { left:8px; } .pod-viewer .next { right:8px; }
+    .pod-viewer .doc { width:min(900px, calc(100vw - 32px)); height:calc(100vh - 140px); border:0; background:#fff; display:block; }
+    .pod-viewer .nopreview { display:flex; flex-direction:column; align-items:center; gap:10px; padding:48px 24px; color:#fff; text-align:center; }
+    .pod-viewer .nopreview .btn { color:#fff; border-color:rgba(255,255,255,.5); }
     .pod-viewer figcaption { text-align:center; padding:6px; font-size:14px; color:var(--content-muted); }
   `]
 })
@@ -85,12 +92,16 @@ export class PodFiles {
 
   failed(url: string): void { this.broken.update((s) => new Set(s).add(url)); }
 
-  /** The pictures the popup steps through, in the order shown. */
-  readonly images = computed(() => this.shown().filter((f) => this.showsAsImage(f)));
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly viewingUrl = signal<string | null>(null);
-  /** The picture open in the popup, if any. */
-  readonly viewing = computed(() => this.images().find((f) => f.url === this.viewingUrl()) ?? null);
-  readonly index = computed(() => this.images().findIndex((f) => f.url === this.viewingUrl()));
+  /** The file open in the popup, if any: any file (picture, PDF or other), stepped through in the order shown. */
+  readonly viewing = computed(() => this.shown().find((f) => f.url === this.viewingUrl()) ?? null);
+  readonly index = computed(() => this.shown().findIndex((f) => f.url === this.viewingUrl()));
+  /** The open PDF's view link for the frame; only an https link is trusted (the server's short-lived signed link). */
+  readonly pdfSrc = computed<SafeResourceUrl | null>(() => {
+    const v = this.viewing();
+    return v?.pdf && v.url.startsWith('https://') ? this.sanitizer.bypassSecurityTrustResourceUrl(v.url) : null;
+  });
 
   open(f: PodFile): void { this.viewingUrl.set(f.url); }
 
@@ -98,9 +109,9 @@ export class PodFiles {
 
   /** Moves to the previous (-1) or next (1) picture, wrapping around. */
   step(by: number): void {
-    const imgs = this.images();
-    if (!imgs.length || !this.viewing()) return;
-    this.viewingUrl.set(imgs[(this.index() + by + imgs.length) % imgs.length].url);
+    const all = this.shown();
+    if (!all.length || !this.viewing()) return;
+    this.viewingUrl.set(all[(this.index() + by + all.length) % all.length].url);
   }
 
   @HostListener('document:keydown', ['$event'])
