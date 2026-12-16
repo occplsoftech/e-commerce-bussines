@@ -16,7 +16,7 @@ describe('PodFiles', () => {
     expect(podFiles({ ...base, photoUrl: null, signatureUrl: null })).toEqual([]);
   });
 
-  it('shows images as thumbnails that open in a popup; PDFs are tiles that download in place with their file name', () => {
+  it('opens a picture in a popup with a Download link; PDFs are tiles too', () => {
     const fixture = TestBed.createComponent(PodFiles);
     fixture.componentRef.setInput('pod', { ...base, files: [
       { kind: 'PHOTO', label: 'Delivery photo', url: 'https://p.jpg', pdf: false, at: '2026-12-02T05:00:00Z',
@@ -24,10 +24,8 @@ describe('PodFiles', () => {
       { kind: 'POD', label: 'POD document', url: 'https://d.pdf', pdf: true, at: null, downloadUrl: 'https://dl/d.pdf', filename: 'POD-2611-2.pdf' }] });
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const links = Array.from(el.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://dl/d.pdf']);
-    expect(links[0].getAttribute('download')).toBe('POD-2611-2.pdf');
-    expect(links[0].target).toBe('');
+    expect(el.querySelectorAll('ul a').length).toBe(0);
+    expect(el.querySelectorAll('button.tile').length).toBe(2);
     expect(el.querySelector('img')!.getAttribute('src')).toBe('https://p.jpg');
     expect(el.textContent).toContain('PDF');
     expect(el.querySelector('[role=dialog]')).toBeNull();
@@ -44,6 +42,36 @@ describe('PodFiles', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(el.querySelector('[role=dialog]')).toBeNull();
+  });
+
+  it('opens a POD document (PDF) in the popup viewer, with Download', () => {
+    const fixture = TestBed.createComponent(PodFiles);
+    fixture.componentRef.setInput('pod', { ...base, files: [
+      { kind: 'POD', label: 'POD document', url: 'https://b.s3.amazonaws.com/x/att_pod-1.pdf?X-Amz-Signature=1', pdf: true, at: null,
+        downloadUrl: 'https://dl/d.pdf', filename: 'POD-2611-1.pdf' }] });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('button.tile') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const dialog = el.querySelector('[role=dialog]') as HTMLElement;
+    expect(dialog.querySelector('iframe')!.getAttribute('src')).toBe('https://b.s3.amazonaws.com/x/att_pod-1.pdf?X-Amz-Signature=1');
+    const dl = dialog.querySelector('header a') as HTMLAnchorElement;
+    expect(dl.getAttribute('href')).toBe('https://dl/d.pdf');
+    expect(dl.getAttribute('download')).toBe('POD-2611-1.pdf');
+  });
+
+  it('a file the browser cannot show (HEIC) opens in the popup with a Download button instead of a preview', () => {
+    const fixture = TestBed.createComponent(PodFiles);
+    fixture.componentRef.setInput('pod', { ...base, files: [
+      { kind: 'POD', label: 'POD document', url: 'https://b/x/att_pod-1.heic', pdf: false, at: null, downloadUrl: 'https://dl/h.heic', filename: 'POD-2611-1.heic' }] });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('button.tile') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const box = el.querySelector('.nopreview') as HTMLElement;
+    expect(box.textContent).toContain("can't be shown");
+    expect(box.querySelector('a')!.getAttribute('href')).toBe('https://dl/h.heic');
+    expect(el.querySelector('[role=dialog] iframe, [role=dialog] .stage img')).toBeNull();
   });
 
   it('the popup steps between pictures with the arrows and closes from the backdrop or Close', () => {
@@ -94,7 +122,7 @@ describe('PodFiles', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('File');
-    expect((fixture.nativeElement.querySelector('a') as HTMLAnchorElement).getAttribute('href')).toBe('https://p.png');
+    expect(fixture.nativeElement.querySelector('button.tile')).not.toBeNull();
   });
 
   it('Download POD picks the POD document, else the delivery photo, else the newest file', () => {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-16 (every POD file opens in the popup)
+
+- Proof of delivery: clicking any file opens it in the popup, not only photos. A POD document (PDF) shows in a viewer; a file
+  the browser cannot show (HEIC from a phone) shows a "Download to open it" button. Arrows step between all the files.
+
 ## Unreleased — 2026-12-15 (POD image popup)
 
 - Proof of delivery: clicking a photo or signature opens it large in a popup with a Download button; arrows (and the ← →
