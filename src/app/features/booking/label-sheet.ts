@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input } from '@angular/core';
 import { Icon } from '@shared/components/icon';
 import { BookingDetail } from '@core/models/portal.model';
 import { ShippingLabel } from './shipping-label';
@@ -15,7 +15,7 @@ import { ShippingLabel } from './shipping-label';
     <section class="labelbox">
       <div class="labelbox__bar">
         <div><strong>{{ count() > 1 ? count() + ' shipping labels' : 'Shipping label' }}</strong>
-          <span class="text-caption"> Prints on A4, four to a sheet. {{ count() > 1 ? 'One for each package: cut along the dashed lines and stick each on its own box.' : 'Cut along the dashed lines and stick it on the parcel.' }}</span></div>
+          <span class="text-caption"> Prints on A4, four labels to a sheet (2 × 2). {{ count() > 1 ? 'One for each package: cut along the dashed lines and stick each on its own box.' : 'Cut along the dashed lines and stick it on the parcel.' }}</span></div>
         <button class="btn btn--primary" type="button" (click)="print()"><ecb-icon name="print" /> Print{{ count() > 1 ? ' all ' + count() : '' }}</button>
       </div>
       @for (n of numbers(); track n) { <ecb-shipping-label [booking]="booking()" [index]="n" [total]="count()" /> }
@@ -32,22 +32,45 @@ export class LabelSheet {
   protected readonly count = computed(() => Math.max(1, Math.min(999, Number(this.booking().parcel?.packageCount ?? 1) || 1)));
   protected readonly numbers = computed(() => Array.from({ length: this.count() }, (_, i) => i + 1));
 
+  constructor() {
+    // Ctrl+P / the browser's Print menu also prints the labels four to a sheet, not the page with one label per A4.
+    const before = () => { if (!document.getElementById(PRINT_ROOT_ID)) { buildPrintRoot(); } };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', removePrintRoot);
+    inject(DestroyRef).onDestroy(() => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', removePrintRoot); });
+  }
+
   /** Copies the labels, four to a sheet, into #ecb-print-root, prints, and cleans up afterwards. */
   print(): void { printLabels(); }
 }
 
-/** Copies every rendered label (`.labelbox .ecb-label`) into #ecb-print-root, four to an A4 sheet, prints, and cleans up afterwards. */
-export function printLabels(): void {
+const PRINT_ROOT_ID = 'ecb-print-root';
+const LABELS_PER_SHEET = 4;
+
+/** Copies every rendered label (`.labelbox .ecb-label`) into #ecb-print-root, four to an A4 sheet, and marks the body for printing. */
+export function buildPrintRoot(): HTMLElement {
+  removePrintRoot();
   const root = document.createElement('div');
-  root.id = 'ecb-print-root';
+  root.id = PRINT_ROOT_ID;
   let sheet: HTMLElement | null = null;
   document.querySelectorAll('.labelbox .ecb-label').forEach((l, i) => {
-    if (i % 4 === 0) { sheet = document.createElement('div'); sheet.className = 'ecb-sheet'; root.appendChild(sheet); }
+    if (i % LABELS_PER_SHEET === 0) { sheet = document.createElement('div'); sheet.className = 'ecb-sheet'; root.appendChild(sheet); }
     sheet!.appendChild(l.cloneNode(true));
   });
   document.body.appendChild(root);
   document.body.classList.add('printing-label');
-  const done = () => { document.body.classList.remove('printing-label'); root.remove(); };
-  window.addEventListener('afterprint', done, { once: true });
+  return root;
+}
+
+/** Removes the print sheet again after printing. */
+export function removePrintRoot(): void {
+  document.body.classList.remove('printing-label');
+  document.getElementById(PRINT_ROOT_ID)?.remove();
+}
+
+/** Copies every rendered label into #ecb-print-root, four to an A4 sheet (2 × 2), prints, and cleans up afterwards. */
+export function printLabels(): void {
+  buildPrintRoot();
+  window.addEventListener('afterprint', removePrintRoot, { once: true });
   window.print();
 }

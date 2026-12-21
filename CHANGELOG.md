@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — 2026-12-21 (QA fixes: labels four to an A4, booking refusals shown, Document / Non-Document)
+
+- IS008 labels: printing fits four labels on each A4 sheet (2 × 2, 97 × 140 mm inside 8 mm margins, fixed rows so a sheet never
+  spills onto a second page). Ctrl+P / the browser's Print menu on a page with labels now prints the same 2 × 2 sheet instead of
+  the page with one label per A4.
+- IS006 booking: a refused booking shows the courier's reason on the result page ("Not booked" now says why). On the confirm
+  page a refusal (e.g. a short wallet balance) is also shown next to the Book button, with a link to the wallet.
+- IS012 Document / Non-Document: the booking form has a Shipment type choice (Non-Document (Parcel) by default, or Document),
+  sent as `pkg.shipmentType`; OCCPL Network books it as a document shipment. Shown on the confirm page and in the route banner.
+- IS013 Shipments: a line under the tabs says where branch (counter/credit) bookings are, with a link to the "Booked at branch" tab.
+
 ## Unreleased — 2026-12-16 (every POD file opens in the popup)
 
 - Proof of delivery: clicking any file opens it in the popup, not only photos. A POD document (PDF) shows in a viewer; a file

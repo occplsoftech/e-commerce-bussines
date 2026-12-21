@@ -113,6 +113,14 @@ function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
           </div>
 
           <div class="field">
+            <span class="lbl">Shipment type <span class="req">*</span></span>
+            <span class="seg seg--sm" role="radiogroup" aria-label="Shipment type">
+              <button type="button" role="radio" [attr.aria-checked]="!isDocument()" [class.on]="!isDocument()" (click)="setType('NON_DOCUMENT')">Non-Document (Parcel)</button>
+              <button type="button" role="radio" [attr.aria-checked]="isDocument()" [class.on]="isDocument()" (click)="setType('DOCUMENT')">Document</button>
+            </span>
+          </div>
+
+          <div class="field">
             <label for="contents">Contents <span class="req">*</span></label>
             <input id="contents" formControlName="contents" maxlength="200" placeholder="e.g. Cotton garments" [class.invalid]="bad('package.contents')" />
             @if (bad('package.contents')) { <span class="error">Describe what is being shipped.</span> }
@@ -244,6 +252,7 @@ export class NewShipment implements OnInit {
       contents: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
       declaredValue: this.fb.control<number | null>(null, [Validators.required, positiveNumber(10_000_000, 2)]),
       paymentMode: this.fb.nonNullable.control<'PREPAID' | 'COD' | 'TOPAY'>('PREPAID'),
+      shipmentType: this.fb.nonNullable.control<'DOCUMENT' | 'NON_DOCUMENT'>('NON_DOCUMENT'),
       codAmount: this.fb.control<number | null>(null, [positiveNumber(10_000_000, 2)])
     }),
     installationRequired: this.fb.nonNullable.control(false)
@@ -254,6 +263,7 @@ export class NewShipment implements OnInit {
   protected readonly cod = computed(() => this.v().package?.paymentMode === 'COD');
   protected readonly topay = computed(() => this.v().package?.paymentMode === 'TOPAY');
   protected readonly mode = computed(() => this.v().package?.paymentMode ?? 'PREPAID');
+  protected readonly isDocument = computed(() => this.v().package?.shipmentType === 'DOCUMENT');
 
   protected readonly chips = computed<BannerChip[]>(() => {
     const p = this.v().package;
@@ -262,6 +272,7 @@ export class NewShipment implements OnInit {
     if (p?.packageCount) out.push({ icon: 'inventory_2', text: `${p.packageCount} package${Number(p.packageCount) === 1 ? '' : 's'}` });
     const vol = this.volumetric();
     if (vol) out.push({ icon: 'straighten', text: `${vol} kg volumetric` });
+    if (p?.shipmentType === 'DOCUMENT') out.push({ icon: 'description', text: 'Document' });
     out.push(this.cod() ? { icon: 'payments', text: 'Cash on delivery' } : this.topay() ? { icon: 'sell', text: 'To Pay' } : { icon: 'account_balance_wallet', text: 'Prepaid' });
     return out;
   });
@@ -288,6 +299,7 @@ export class NewShipment implements OnInit {
     if (this.returnOf() && m !== 'PREPAID') return; // a return pickup is prepaid from the wallet
     this.form.controls.package.controls.paymentMode.setValue(m);
   }
+  protected setType(t: 'DOCUMENT' | 'NON_DOCUMENT'): void { this.form.controls.package.controls.shipmentType.setValue(t); }
   protected setUnit(u: 'CM' | 'IN'): void { this.form.controls.package.controls.dimensionUnit.setValue(u); }
 
   constructor() {
