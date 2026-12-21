@@ -53,8 +53,8 @@ const PERIOD_KEY = 'ecb.dashboard.period';
               <span><strong>KYC under review</strong> — your documents are with your courier company for approval.</span>
               <span class="kyc-nudge__go">View →</span>
             } @else {
-              <span><strong>Complete your KYC</strong> — {{ k.requiredUploaded + k.requiredApproved + (k.emailVerified ? 1 : 0) + (k.mobileVerified ? 1 : 0) }} of
-                {{ k.requiredTotal * 2 + 2 }} steps done. Verify your e-mail and mobile and upload your business documents.</span>
+              <span><strong>Complete your KYC</strong> — {{ k.requiredUploaded + (k.emailVerified ? 1 : 0) + (k.mobileVerified ? 1 : 0) }} of
+                {{ k.requiredTotal + 2 }} steps done. Verify your e-mail and mobile and upload your business documents.</span>
               <span class="kyc-nudge__go">Continue →</span>
             }
           </a>
