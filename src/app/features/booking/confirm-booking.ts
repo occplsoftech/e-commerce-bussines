@@ -82,7 +82,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
               <ul class="facts">
                 <li><ecb-icon name="inventory_2" /> {{ d.package.packageCount }} × {{ d.package.length }}×{{ d.package.breadth }}×{{ d.package.height }} {{ d.package.dimensionUnit === 'IN' ? 'in' : 'cm' }}</li>
                 <li><ecb-icon name="scale" /> {{ d.package.actualWeightKg | number: '1.0-3' }} kg</li>
-                <li><ecb-icon name="description" /> {{ d.package.contents }}</li>
+                <li><ecb-icon name="description" /> {{ d.package.shipmentType === 'DOCUMENT' ? 'Document · ' : '' }}{{ d.package.contents }}</li>
                 <li><ecb-icon name="sell" /> {{ d.package.declaredValue | currency: 'INR' : 'symbol' : '1.2-2' }}</li>
                 <li><ecb-icon [name]="d.package.paymentMode | paymentIcon" /> {{ d.package.paymentMode | paymentLabel }}</li>
               </ul>
@@ -109,6 +109,11 @@ import { CourierLogo } from '@shared/components/courier-logo';
             {{ submitting() ? 'Booking…' : showAmounts() ? 'Book for ' + (o.totalAmount | currency: o.currency : 'symbol' : '1.2-2') : 'Book shipment' }} <ecb-icon name="arrow_forward" />
           </button>
         </div>
+        @if (error(); as err) {
+          <!-- repeated next to the button: the alert at the top of the page is out of sight after scrolling down to Book -->
+          <p class="alert alert--error" role="alert">{{ err }}
+            @if (walletProblem()) { <a routerLink="/wallet">Add money to your wallet</a> }</p>
+        }
         @if (expired()) { <p class="alert alert--warn">These rates have expired. Go back and refresh them.</p> }
       } @else if (!error()) {
         <p class="text-caption">Loading…</p>

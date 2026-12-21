@@ -49,6 +49,12 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
         <button type="button" role="tab" class="tab" [class.tab--on]="tab() === 'portal'" [attr.aria-selected]="tab() === 'portal'" (click)="showTab('portal')">Booked in the portal</button>
         <button type="button" role="tab" class="tab" [class.tab--on]="tab() === 'branch'" [attr.aria-selected]="tab() === 'branch'" (click)="showTab('branch')">Booked at branch</button>
       </div>
+      <p class="text-caption tabs__hint">
+        @if (tab() === 'portal') { Shipments you booked here. Shipments booked for you at an OCCPL branch (counter or credit bookings) are under
+          <button type="button" class="linkish" (click)="showTab('branch')">Booked at branch</button>. }
+        @else { Shipments booked for you at an OCCPL branch (counter or credit bookings). Your own portal bookings are under
+          <button type="button" class="linkish" (click)="showTab('portal')">Booked in the portal</button>. }
+      </p>
 
       @if (tab() === 'branch') {
         <ecb-branch-shipments />
@@ -149,6 +155,8 @@ const EMPTY: BookingFilter = { status: '', delivery: '', provider: '', from: '',
     </section>
   `,
   styles: [`
+    .tabs__hint { margin:-4px 0 14px; }
+    .linkish { background:none; border:0; padding:0; font:inherit; color:var(--occpl-color-link); text-decoration:underline; cursor:pointer; }
     .ret-tag { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; background:var(--warning-bg, #fff4e0); color:var(--warning, #9a5b00); font:700 13px var(--font-sans, inherit); letter-spacing:.04em; vertical-align:middle; }
     .filters { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px 16px; align-items:end; padding:16px 18px; margin-bottom:16px; }
     .filters .field { margin:0; }

@@ -19,6 +19,8 @@ export interface PackageDetails {
   contents: string;
   declaredValue: number | null;
   paymentMode: 'PREPAID' | 'COD' | 'TOPAY';
+  /** Documents or a parcel (default). OCCPL Network books and prices it; other couriers ignore it. */
+  shipmentType?: 'DOCUMENT' | 'NON_DOCUMENT';
   /** COD only: the amount to collect from the receiver (empty means the shipment value). It is paid into the wallet after delivery. */
   codAmount?: number | null;
 }

@@ -34,6 +34,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
             } @else if (b.status === 'FAILED') {
               <span class="mark"><ecb-icon name="error" /></span>
               <h1>Not booked</h1>
+              @if (b.message) { <p class="reason" role="alert"><ecb-icon name="info" /> {{ b.message }}</p> }
               <p>Nothing was booked and nothing is payable. You can choose another courier.</p>
             } @else {
               <span class="mark"><ecb-icon name="hourglass_top" /></span>
@@ -189,6 +190,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .track .done:not(:last-child)::after { border-top-style:solid; border-top-color:var(--success); }
     .track .now .n { border-color:var(--occpl-color-primary); color:var(--occpl-color-primary); animation:pulse 1.8s ease-out infinite; }
     @keyframes pulse { 0% { box-shadow:0 0 0 0 rgb(214 31 69 / 45%); } 100% { box-shadow:0 0 0 14px rgb(214 31 69 / 0%); } }
+    .hero .reason { display:flex; gap:8px; align-items:flex-start; justify-content:center; margin:8px auto; max-width:60ch; font-weight:600; }
     .msg { margin:0; display:flex; gap:8px; align-items:center; font:500 calc(.9rem + 3px) var(--font-sans); color:var(--content-muted); }
     .actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
     .btn--cta { padding-inline:2rem; box-shadow:0 10px 24px rgb(214 31 69 / 30%); }
