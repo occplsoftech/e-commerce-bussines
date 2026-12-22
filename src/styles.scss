@@ -147,15 +147,16 @@ h1, h2, h3 { font-family: var(--font-display); }
 .page__head h1, .page h1 { font-size: calc(1.75rem + 3px); font-weight: 700; letter-spacing: -.02em; margin: 0; }
 
 
-/* Printing shipping labels on A4: label-sheet.ts copies them into #ecb-print-root, four to a sheet (2 x 2), dashed lines to cut along.
-   97 x 140 mm labels inside 8 mm margins leave room for printers that cannot print to the edge, so a sheet never spills onto a second page. */
+/* Printing shipping labels on A4: label-sheet.ts copies them into #ecb-print-root, six to a sheet (2 columns x 3 rows), dashed lines
+   to cut along. 97 x 93 mm labels inside 7 mm margins (194 x 279 mm of the 196 x 283 mm printable area) leave room for printers that
+   cannot print to the edge, so a sheet never spills onto a second page. */
 #ecb-print-root { display: none; }
 @media print {
-  @page { size: A4 portrait; margin: 8mm; }
-  html:has(body.printing-label), body.printing-label { background: #fff !important; height: auto !important; min-height: 0 !important; }
+  @page { size: A4 portrait; margin: 7mm; }
+  html:has(body.printing-label), body.printing-label { background: #fff !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
   body.printing-label > *:not(#ecb-print-root) { display: none !important; }
   body.printing-label #ecb-print-root { display: block; }
-  body.printing-label #ecb-print-root .ecb-sheet { display: grid; grid-template-columns: repeat(2, 97mm); grid-template-rows: repeat(2, 140mm); justify-content: center; align-content: start; width: 194mm; height: 280mm; overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
+  body.printing-label #ecb-print-root .ecb-sheet { display: grid; grid-template-columns: repeat(2, 97mm); grid-template-rows: repeat(3, 93mm); justify-content: center; align-content: start; width: 194mm; height: 279mm; overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
   body.printing-label #ecb-print-root .ecb-sheet:last-child { break-after: auto; page-break-after: auto; }
-  body.printing-label #ecb-print-root .ecb-label { width: 97mm; height: 140mm; min-height: 0; margin: 0; overflow: hidden; border: 1px dashed #777; break-inside: avoid; page-break-inside: avoid; }
+  body.printing-label #ecb-print-root .ecb-label { width: 97mm; height: 93mm; min-height: 0; margin: 0; overflow: hidden; border: 1px dashed #777; break-inside: avoid; page-break-inside: avoid; }
 }

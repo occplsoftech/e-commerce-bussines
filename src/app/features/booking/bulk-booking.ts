@@ -306,7 +306,7 @@ export class BulkBooking {
   }
 
   /**
-   * Loads every booked shipment (a few at a time), draws its label(s) and prints them all, four to an A4 sheet. A shipment that
+   * Loads every booked shipment (a few at a time), draws its label(s) and prints them all, six to an A4 sheet. A shipment that
    * cannot be loaded does not stop the others: they are printed, and the rows left out are named so they can be printed one by one.
    */
   protected printAll(): void {

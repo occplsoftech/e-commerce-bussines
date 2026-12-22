@@ -447,7 +447,7 @@ export class BookingDetail implements OnInit {
     return b.status === 'BOOKED' && b.deliveryStatus?.stage === 'DELIVERED' && !b.returnOfBookingId;
   }
 
-  /** Print the label again: our own label (Code 128 of the reference), four to an A4 sheet. */
+  /** Print the label again: our own label (Code 128 of the reference), six to an A4 sheet. */
   printLabel(): void {
     this.showLabel.set(true);
     setTimeout(() => this.sheet()?.print(), 150);

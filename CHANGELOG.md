@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-21 (IS008: six labels to an A4 sheet)
+
+- IS008 labels: printing now fits six labels on each A4 sheet (2 columns × 3 rows, 97 × 93 mm inside 7 mm margins), so a
+  sheet never spills onto a second page; a 7th label starts the next sheet. Ctrl+P prints the same sheet. The label is re-laid
+  for the smaller size: the barcode stays about 90 × 15 mm, fonts and padding are smaller, and nothing was dropped. It now also
+  shows the transport mode next to the service and the amount to collect (COD amount, or the freight on a to-pay shipment).
+  The label box says "Prints on A4, six labels to a sheet (2 × 3)".
+
 ## Unreleased — 2026-12-21 (QA fixes: labels four to an A4, booking refusals shown, Document / Non-Document)
 
 - IS008 labels: printing fits four labels on each A4 sheet (2 × 2, 97 × 140 mm inside 8 mm margins, fixed rows so a sheet never
