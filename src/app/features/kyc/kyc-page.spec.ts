@@ -32,7 +32,8 @@ describe('KycPage', () => {
     const f = create();
     const text = f.nativeElement.textContent as string;
     expect(text).toContain('GST certificate');
-    expect(text).toContain('1 of 6 steps done');
+    expect(text).toContain('1 of 4 steps done');
+    expect(text).not.toContain('Waiting for approval');
     expect(text).toContain('KYC pending');
   });
 
@@ -52,7 +53,36 @@ describe('KycPage', () => {
     expect(text).toContain('Approved');
     expect(text).toContain('Rejected — PAN number not readable');
     expect(text).toContain('1 document was rejected');
-    expect(text).toContain('3 of 6 steps done');
+    expect(text).toContain('2 of 4 steps done');
+    expect(text).toContain('Please upload again');
+    expect(text).not.toContain('Waiting for approval');
+  });
+
+  it('counts only the customer\'s own steps and shows "Waiting for approval" once every document is in', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(KycPage);
+    f.detectChanges();
+    const up = (id: string) =>
+      ({ id, fileName: id + '.pdf', contentType: 'application/pdf', sizeBytes: 1024, uploadedAt: new Date().toISOString(), reviewStatus: 'PENDING_REVIEW' as const, reviewNote: null, reviewedAt: null });
+    http.expectOne(base).flush({ success: true, data: { ...view, status: 'UNDER_REVIEW', emailVerified: true, requiredUploaded: 2, documents: [
+      { ...view.documents[0], uploaded: up('g') }, { ...view.documents[1], uploaded: up('p') }
+    ] } });
+    f.detectChanges();
+    const text = f.nativeElement.textContent as string;
+    expect(text).toContain('4 of 4 steps done');
+    expect(text).toContain('Waiting for approval');
+    expect(f.componentInstance.total()).toBe(4);
+  });
+
+  it('does not show "Waiting for approval" once KYC is complete', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(KycPage);
+    f.detectChanges();
+    http.expectOne(base).flush({ success: true, data: { ...view, status: 'COMPLETE', emailVerified: true, requiredUploaded: 2, requiredApproved: 2 } });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).not.toContain('Waiting for approval');
   });
 
   it('sends then verifies a code, and uploads a document as multipart', () => {

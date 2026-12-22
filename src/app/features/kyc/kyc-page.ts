@@ -40,10 +40,17 @@ const MAX_BYTES = 5 * 1024 * 1024;
           <div class="progress" role="progressbar" [attr.aria-valuenow]="done()" [attr.aria-valuemax]="total()">
             <span [style.width.%]="(done() / total()) * 100"></span>
           </div>
-          <p class="text-caption">{{ done() }} of {{ total() }} steps done
-            @if (v.status === 'UNDER_REVIEW') { — everything is in. Your courier company is reviewing your documents. }</p>
-          @if (rejected(); as n) {
-            <p class="alert alert--error" role="alert">{{ n }} document{{ n > 1 ? 's were' : ' was' }} rejected. See the reason below and upload a new file.</p>
+          <p class="text-caption">{{ done() }} of {{ total() }} steps done</p>
+          @if (rejectedDocs().length) {
+            <div class="alert alert--error" role="alert">
+              <p>{{ rejectedDocs().length }} document{{ rejectedDocs().length > 1 ? 's were' : ' was' }} rejected. Please upload again:</p>
+              <ul class="redo">
+                @for (d of rejectedDocs(); track d.code) { <li><strong>{{ d.label }}</strong>@if (d.uploaded?.reviewNote) { — {{ d.uploaded?.reviewNote }} }</li> }
+              </ul>
+            </div>
+          }
+          @if (awaitingApproval()) {
+            <p class="alert alert--info waiting" role="status"><ecb-icon name="hourglass_top" /> Waiting for approval</p>
           }
 
           <h2 class="sec">Contact verification</h2>
@@ -123,6 +130,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .danger { color:var(--danger); }
     .code { width:9rem; min-height:2.4rem; padding:0 12px; border:2px solid var(--surface-border); border-radius:10px; font:800 calc(1rem + 3px) var(--font-sans); letter-spacing:.2em; }
     .badge--ok { background:var(--success-bg); color:var(--success); }
+    .redo { margin:6px 0 0; padding-left:1.2rem; }
+    .waiting { display:flex; align-items:center; gap:8px; font-weight:700; }
   `]
 })
 export class KycPage implements OnInit {
@@ -139,13 +148,23 @@ export class KycPage implements OnInit {
   ];
   protected readonly reviewLabels = REVIEW;
   protected readonly statusLabels = STATUS;
-  /** Each required document counts twice — uploaded, then approved — plus e-mail and mobile. */
+  /**
+   * Only the customer's own steps: each required document uploaded (a rejected one no longer counts), plus e-mail and
+   * mobile. The courier company's approval of each document is not a customer step and is not counted.
+   */
   readonly done = computed(() => {
     const v = this.view();
-    return v ? v.requiredUploaded + v.requiredApproved + (v.emailVerified ? 1 : 0) + (v.mobileVerified ? 1 : 0) : 0;
+    return v ? v.requiredUploaded + (v.emailVerified ? 1 : 0) + (v.mobileVerified ? 1 : 0) : 0;
   });
-  readonly total = computed(() => (this.view()?.requiredTotal ?? 0) * 2 + 2);
-  readonly rejected = computed(() => this.view()?.documents.filter((d) => d.uploaded?.reviewStatus === 'REJECTED').length ?? 0);
+  readonly total = computed(() => (this.view()?.requiredTotal ?? 0) + 2);
+  /** Documents the courier company rejected — the customer must upload these again. */
+  readonly rejectedDocs = computed(() => this.view()?.documents.filter((d) => d.uploaded?.reviewStatus === 'REJECTED') ?? []);
+  /** Every required document is in and none rejected, but the courier company has not approved them all yet. */
+  readonly awaitingApproval = computed(() => {
+    const v = this.view();
+    return !!v && v.status !== 'COMPLETE' && v.requiredTotal > 0 && v.requiredUploaded === v.requiredTotal
+      && v.requiredApproved < v.requiredTotal && this.rejectedDocs().length === 0;
+  });
 
   ngOnInit(): void {
     this.kyc.view().subscribe({ error: (e: HttpErrorResponse) => this.error.set(message(e, 'Your KYC could not be loaded.')) });
