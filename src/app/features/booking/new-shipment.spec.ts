@@ -45,6 +45,34 @@ describe('NewShipment', () => {
     expect(navigate).toHaveBeenCalledWith(['/book/rates', 'q1']);
   });
 
+  it('needs no dimensions for a document, and asks for them again for a parcel', () => {
+    const f = TestBed.createComponent(NewShipment);
+    const c = f.componentInstance;
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fill(c);
+    const el = f.nativeElement as HTMLElement;
+    f.detectChanges();
+    expect(el.querySelector('#len')).not.toBeNull();
+
+    c.form.patchValue({ package: { shipmentType: 'DOCUMENT' } }); // typed sizes are left out too
+    f.detectChanges();
+    expect(el.querySelector('#len')).toBeNull();
+    c.compare();
+    const req = TestBed.inject(HttpTestingController).expectOne('/api/v1/customer-portal/rates/compare');
+    expect(req.request.body.pkg).toMatchObject({ shipmentType: 'DOCUMENT', length: null, breadth: null, height: null });
+    req.flush({ data: { quoteId: 'qd' } });
+
+    // coming back to the form with that draft
+    const back = TestBed.createComponent(NewShipment).componentInstance;
+    expect(back.form.valid).toBe(true);
+    back.form.patchValue({ package: { shipmentType: 'NON_DOCUMENT' } });
+    expect(back.form.valid).toBe(false);
+    expect(back.form.controls.package.controls.length.hasError('required')).toBe(true);
+    back.form.patchValue({ package: { shipmentType: 'DOCUMENT' } });
+    back.reset(); // Clear goes back to a parcel
+    expect(back.form.controls.package.controls.length.enabled).toBe(true);
+  });
+
   it('sends the amount to collect only for a COD shipment', () => {
     const c = TestBed.createComponent(NewShipment).componentInstance;
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

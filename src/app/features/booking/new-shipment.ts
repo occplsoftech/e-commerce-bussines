@@ -6,7 +6,7 @@ import { PartyFields } from './party-fields';
 import { BookingSteps } from './booking-steps';
 import { BannerChip, RouteBanner } from './route-banner';
 import { PhotoPicker } from './photo-picker';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PortalService } from '@core/services/portal.service';
@@ -20,7 +20,9 @@ import { differentAddresses, mobileValidator, normaliseMobile, pincodeValidator,
  */
 /** The package as sent for rates: the COD amount only on a COD shipment where one was entered (never a price). */
 function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
-  const { codAmount, ...rest } = p;
+  const { codAmount, ...all } = p;
+  // a document has no dimensions, even if some were typed before Document was chosen
+  const rest: Record<string, unknown> = all['shipmentType'] === 'DOCUMENT' ? { ...all, length: null, breadth: null, height: null } : all;
   return (rest['paymentMode'] === 'COD' && codAmount != null && codAmount !== '' ? { ...rest, codAmount } : rest) as unknown as ShipmentDraft['package'];
 }
 
@@ -77,41 +79,6 @@ function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
             </div>
           </div>
 
-          <div class="dims">
-            <svg class="dims__box" viewBox="0 0 120 96" aria-hidden="true">
-              <path d="M18 34 60 14l42 20v42L60 90 18 76z" fill="var(--occpl-color-info-surface)" stroke="var(--occpl-color-accent)" stroke-width="2" stroke-linejoin="round" />
-              <path d="M18 34l42 20 42-20M60 54v36" fill="none" stroke="var(--occpl-color-accent)" stroke-width="2" stroke-linejoin="round" />
-              <text x="30" y="92" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">L</text>
-              <text x="104" y="88" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">B</text>
-              <text x="108" y="56" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">H</text>
-            </svg>
-            <div class="dims__fields">
-              <div class="grid-4">
-                <div class="field">
-                  <label for="len">Length <span class="req">*</span></label>
-                  <input id="len" type="number" step="0.1" min="0" formControlName="length" inputmode="decimal" placeholder="30" [class.invalid]="bad('package.length')" />
-                </div>
-                <div class="field">
-                  <label for="bre">Breadth <span class="req">*</span></label>
-                  <input id="bre" type="number" step="0.1" min="0" formControlName="breadth" inputmode="decimal" placeholder="20" [class.invalid]="bad('package.breadth')" />
-                </div>
-                <div class="field">
-                  <label for="hei">Height <span class="req">*</span></label>
-                  <input id="hei" type="number" step="0.1" min="0" formControlName="height" inputmode="decimal" placeholder="10" [class.invalid]="bad('package.height')" />
-                </div>
-                <div class="field">
-                  <span class="lbl">Unit</span>
-                  <span class="seg seg--sm" role="radiogroup" aria-label="Dimension unit">
-                    <button type="button" role="radio" [attr.aria-checked]="v().package?.dimensionUnit !== 'IN'" [class.on]="v().package?.dimensionUnit !== 'IN'" (click)="setUnit('CM')">cm</button>
-                    <button type="button" role="radio" [attr.aria-checked]="v().package?.dimensionUnit === 'IN'" [class.on]="v().package?.dimensionUnit === 'IN'" (click)="setUnit('IN')">in</button>
-                  </span>
-                </div>
-              </div>
-              @if (dimsBad()) { <span class="error">Each dimension must be more than 0 and at most 500, with 1 decimal.</span> }
-              <p class="hint"><ecb-icon name="straighten" /> Dimensions are per package. Each courier works out its own volumetric weight; the chargeable weight is shown with every rate.</p>
-            </div>
-          </div>
-
           <div class="field">
             <span class="lbl">Shipment type <span class="req">*</span></span>
             <span class="seg seg--sm" role="radiogroup" aria-label="Shipment type">
@@ -119,6 +86,45 @@ function packageOf(p: Record<string, unknown>): ShipmentDraft['package'] {
               <button type="button" role="radio" [attr.aria-checked]="isDocument()" [class.on]="isDocument()" (click)="setType('DOCUMENT')">Document</button>
             </span>
           </div>
+
+          @if (isDocument()) {
+            <p class="hint"><ecb-icon name="description" /> No dimensions needed for a document. It is priced on its actual weight.</p>
+          } @else {
+            <div class="dims">
+              <svg class="dims__box" viewBox="0 0 120 96" aria-hidden="true">
+                <path d="M18 34 60 14l42 20v42L60 90 18 76z" fill="var(--occpl-color-info-surface)" stroke="var(--occpl-color-accent)" stroke-width="2" stroke-linejoin="round" />
+                <path d="M18 34l42 20 42-20M60 54v36" fill="none" stroke="var(--occpl-color-accent)" stroke-width="2" stroke-linejoin="round" />
+                <text x="30" y="92" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">L</text>
+                <text x="104" y="88" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">B</text>
+                <text x="108" y="56" font-size="11" font-weight="700" fill="var(--occpl-color-primary)">H</text>
+              </svg>
+              <div class="dims__fields">
+                <div class="grid-4">
+                  <div class="field">
+                    <label for="len">Length <span class="req">*</span></label>
+                    <input id="len" type="number" step="0.1" min="0" formControlName="length" inputmode="decimal" placeholder="30" [class.invalid]="bad('package.length')" />
+                  </div>
+                  <div class="field">
+                    <label for="bre">Breadth <span class="req">*</span></label>
+                    <input id="bre" type="number" step="0.1" min="0" formControlName="breadth" inputmode="decimal" placeholder="20" [class.invalid]="bad('package.breadth')" />
+                  </div>
+                  <div class="field">
+                    <label for="hei">Height <span class="req">*</span></label>
+                    <input id="hei" type="number" step="0.1" min="0" formControlName="height" inputmode="decimal" placeholder="10" [class.invalid]="bad('package.height')" />
+                  </div>
+                  <div class="field">
+                    <span class="lbl">Unit</span>
+                    <span class="seg seg--sm" role="radiogroup" aria-label="Dimension unit">
+                      <button type="button" role="radio" [attr.aria-checked]="v().package?.dimensionUnit !== 'IN'" [class.on]="v().package?.dimensionUnit !== 'IN'" (click)="setUnit('CM')">cm</button>
+                      <button type="button" role="radio" [attr.aria-checked]="v().package?.dimensionUnit === 'IN'" [class.on]="v().package?.dimensionUnit === 'IN'" (click)="setUnit('IN')">in</button>
+                    </span>
+                  </div>
+                </div>
+                @if (dimsBad()) { <span class="error">Each dimension must be more than 0 and at most 500, with 1 decimal.</span> }
+                <p class="hint"><ecb-icon name="straighten" /> Dimensions are per package. Each courier works out its own volumetric weight; the chargeable weight is shown with every rate.</p>
+              </div>
+            </div>
+          }
 
           <div class="field">
             <label for="contents">Contents <span class="req">*</span></label>
@@ -303,6 +309,13 @@ export class NewShipment implements OnInit {
   protected setUnit(u: 'CM' | 'IN'): void { this.form.controls.package.controls.dimensionUnit.setValue(u); }
 
   constructor() {
+    // Before the draft is restored, so a document in it needs no dimensions either. Disabled fields are not validated.
+    const p = this.form.controls.package.controls;
+    p.shipmentType.valueChanges.pipe(takeUntilDestroyed()).subscribe((t) => {
+      for (const c of [p.length, p.breadth, p.height]) {
+        if (t === 'DOCUMENT') c.disable({ emitEvent: false }); else c.enable({ emitEvent: false });
+      }
+    });
     const draft = this.drafts.draft();
     if (draft) this.form.patchValue(draft);
   }
@@ -346,6 +359,8 @@ export class NewShipment implements OnInit {
             actualWeightKg: parcel?.actualWeightKg ?? null, length: parcel?.length ?? null, breadth: parcel?.breadth ?? null,
             height: parcel?.height ?? null, dimensionUnit: parcel?.dimensionUnit === 'IN' ? 'IN' : 'CM',
             packageCount: parcel?.packageCount ?? 1, contents: parcel?.contents ?? '', declaredValue: parcel?.declaredValue ?? null,
+            // only a document is booked without dimensions
+            shipmentType: parcel && parcel.length == null ? 'DOCUMENT' : 'NON_DOCUMENT',
             paymentMode: 'PREPAID', codAmount: null
           }
         });

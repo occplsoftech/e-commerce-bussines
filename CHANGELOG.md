@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2026-12-23 (documents need no dimensions; Select buttons line up)
+
+- Booking a Document no longer asks for length, breadth and height; it is priced on its actual weight. Shipment type now comes
+  before the dimensions. A Non-Document (Parcel) still needs them. Needs the courier-service change of the same name first.
+- Rates page: the price and Select button stay in the same place on every courier's card, also on one with a minimum-charge note.
+
 ## Unreleased — 2026-12-21 (IS008: six labels to an A4 sheet)
 
 - IS008 labels: printing now fits six labels on each A4 sheet (2 columns × 3 rows, 97 × 93 mm inside 7 mm margins), so a
