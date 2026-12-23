@@ -88,12 +88,14 @@ import { CourierLogo } from '@shared/components/courier-logo';
                       </div>
                     </div>
                   </div>
+                  <div class="option__info">
                   <ul class="facts">
                     <li class="fact fact--mode"><ecb-icon [name]="modeIcon(o)" /> {{ modeLabel(o) }}</li>
                     <li class="fact"><ecb-icon name="schedule" /> {{ eta(o) }}</li>
                     <li class="fact"><ecb-icon name="scale" /> {{ o.chargeableWeightKg !== null ? (o.chargeableWeightKg | number: '1.0-3') + ' kg' : '—' }}</li>
                   </ul>
                   @if (minNote(o); as note) { <p class="note">ℹ {{ note }}</p> }
+                  </div>
                   <div class="option__price">
                     @if (showAmounts()) {
                       <div class="total num-tabular">{{ o.totalAmount | currency: o.currency : 'symbol' : '1.2-2' }}</div>
@@ -160,7 +162,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .option__stripe { position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--tone); }
     .option:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
     .option.chosen { border-color:var(--occpl-color-primary); box-shadow:0 0 0 3px var(--occpl-color-info-surface), var(--shadow-hover); }
-    .option__main { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) auto; gap:18px; align-items:center; }
+    .option__main { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) 12rem; gap:18px; align-items:center; }
     .option__who { display:flex; align-items:center; gap:16px; min-width:0; }
     .option__name { font:700 calc(1.1rem + 3px) var(--font-display); }
     .tags { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
@@ -171,8 +173,10 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .facts { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
     .fact { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--occpl-color-neutral-surface); font:600 calc(.82rem + 3px) var(--font-sans); }
     .fact--mode { background:color-mix(in srgb, var(--tone) 14%, transparent); color:var(--tone); }
+    .option__info { min-width:0; }
+    /* the same width on every card, so the prices and Select buttons line up down the list */
     .option__price { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
-    .option__price .btn { margin-top:8px; min-width:8.5rem; }
+    .option__price .btn { margin-top:8px; width:9.5rem; justify-content:center; }
     .total { font:800 calc(1.9rem + 3px)/1.1 var(--font-display); background:var(--occpl-gradient-button); -webkit-background-clip:text; background-clip:text; color:transparent; }
     .breakdown summary { cursor:pointer; font:600 16px var(--font-sans); color:var(--brand-700); }
     .breakdown table { width:100%; max-width:480px; border-collapse:collapse; margin-top:8px; font:400 16px var(--font-sans); }
@@ -189,9 +193,10 @@ import { CourierLogo } from '@shared/components/courier-logo';
     .btn--cta { padding-inline:2rem; box-shadow:0 10px 24px rgb(214 31 69 / 30%); }
     @media (max-width: 860px) {
       .option__main { grid-template-columns:minmax(0,1fr); }
-      .option__price { flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-      .option__price .btn { margin-top:0; }
+      .option__price { flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px; }
+      .option__price .btn { margin:0 0 0 auto; }
     }
+    @media (max-width: 560px) { .option__price .btn { width:100%; } }
   `]
 })
 export class CompareRates implements OnInit {

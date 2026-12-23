@@ -80,7 +80,7 @@ import { CourierLogo } from '@shared/components/courier-logo';
                 </li>
               </ol>
               <ul class="facts">
-                <li><ecb-icon name="inventory_2" /> {{ d.package.packageCount }} × {{ d.package.length }}×{{ d.package.breadth }}×{{ d.package.height }} {{ d.package.dimensionUnit === 'IN' ? 'in' : 'cm' }}</li>
+                <li><ecb-icon name="inventory_2" /> @if (d.package.length) { {{ d.package.packageCount }} × {{ d.package.length }}×{{ d.package.breadth }}×{{ d.package.height }} {{ d.package.dimensionUnit === 'IN' ? 'in' : 'cm' }} } @else { {{ d.package.packageCount }} package{{ d.package.packageCount === 1 ? '' : 's' }} }</li>
                 <li><ecb-icon name="scale" /> {{ d.package.actualWeightKg | number: '1.0-3' }} kg</li>
                 <li><ecb-icon name="description" /> {{ d.package.shipmentType === 'DOCUMENT' ? 'Document · ' : '' }}{{ d.package.contents }}</li>
                 <li><ecb-icon name="sell" /> {{ d.package.declaredValue | currency: 'INR' : 'symbol' : '1.2-2' }}</li>
