@@ -21,7 +21,7 @@ export const API = {
     quote: (id: string) => `/customer-portal/quotes/${encodeURIComponent(id)}`,
     book: '/customer-portal/shipments',
     bulkTemplate: '/customer-portal/bulk-bookings/template',
-    bulkPreview: '/customer-portal/bulk-bookings/preview',
+    bulkRead: '/customer-portal/bulk-bookings/read',
     bulkRow: '/customer-portal/bulk-bookings/row',
     bulkBook: '/customer-portal/bulk-bookings/book',
     bulkResults: '/customer-portal/bulk-bookings/results',

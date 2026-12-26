@@ -88,7 +88,8 @@ describe('BulkBooking row editor', () => {
     c.pick(input());
     expect(c.editing()).toBeNull();
     expect(c.draft()).toEqual({});
-    http.expectOne((r) => r.url.endsWith('/bulk-bookings/preview')).flush({ success: true, data: sheet(row(2, 'NEW', false)) });
+    http.expectOne((r) => r.url.endsWith('/bulk-bookings/read')).flush({ success: true, data: [{ row: 2, fields: { 'Delivery Name': 'NEW' } }] });
+    http.expectOne((r) => r.url.endsWith('/bulk-bookings/row')).flush({ success: true, data: row(2, 'NEW', false) });
     expect(c.editing()).toBeNull();
     expect(c.preview().rows[0].deliveryName).toBe('NEW');
   });
@@ -106,7 +107,7 @@ describe('BulkBooking row editor', () => {
     const el = input();
     c.pick(el);
     expect(el.value).toBe('');
-    http.expectOne((r) => r.url.endsWith('/bulk-bookings/preview'));
+    http.expectOne((r) => r.url.endsWith('/bulk-bookings/read'));
   });
 
   it('ticks a fixed row but keeps the customer\'s untick on a row that was already fine', () => {
@@ -228,5 +229,87 @@ describe('BulkBooking shipment number not issued yet', () => {
     expect(el.querySelector('[role="note"]')?.textContent).toContain('pickup pincode 411001 is not mapped');
     expect(el.textContent).toContain('1 without a shipment number yet');
     expect(el.querySelectorAll('[role="note"]').length).toBe(1);
+  });
+});
+
+describe('BulkBooking long sheets', () => {
+  let http: HttpTestingController;
+
+  function create() {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(BulkBooking);
+    return { fixture, c: fixture.componentInstance as any };
+  }
+  const file = () => {
+    const el = document.createElement('input');
+    el.type = 'file';
+    Object.defineProperty(el, 'files', { value: [new File(['x'], 'a.xlsx')] });
+    return el;
+  };
+  const checks = () => http.match((r) => r.url.endsWith('/bulk-bookings/row'));
+  const books = () => http.match((r) => r.url.endsWith('/bulk-bookings/book'));
+  const result = (i: { row: number }): BulkResult =>
+    ({ row: i.row, booked: true, status: 'BOOKED', awb: 'A' + i.row, reference: null, message: 'Booked', bookingId: 'b' + i.row });
+
+  it('checks a sheet of 350 rows four at a time, shows how far it is, and keeps the sheet order', () => {
+    const { fixture, c } = create();
+    c.pick(file());
+    http.expectOne((r) => r.url.endsWith('/bulk-bookings/read')).flush({ success: true, data: Array.from({ length: 350 }, (_, i) => (
+      { row: i + 2, fields: { 'Delivery Name': 'R' + i }, error: i === 349 ? 'Shipment No X is used on an earlier row of this sheet.' : undefined })) });
+    let seen = 0;
+    for (let open = checks(); open.length; open = checks()) {
+      expect(open.length).toBeLessThanOrEqual(4);
+      seen += open.length;
+      if (seen === 4) { fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Checked 0 of 350'); }
+      open.reverse().forEach((q) => q.flush({ success: true, data: row(q.request.body.row, 'x', true) }));
+    }
+    expect(seen).toBe(349);
+    expect(c.preview().rows.map((r: BulkRow) => r.row)).toEqual(Array.from({ length: 350 }, (_, i) => i + 2));
+    expect(c.preview().okCount).toBe(349);
+    expect(c.preview().rows[349].error).toContain('earlier row');
+    expect(c.picked().size).toBe(349);
+    expect(c.busy()).toBe(false);
+    expect(c.progress()).toBeNull();
+  });
+
+  it('books five rows per request, one request at a time', () => {
+    const { c } = create();
+    const rows = Array.from({ length: 212 }, (_, i) => row(i + 2, 'x', true));
+    c.preview.set(sheet(...rows));
+    c.picked.set(new Set(rows.map((r) => r.row)));
+    c.confirm();
+    let requests = 0;
+    for (let open = books(); open.length; open = books()) {
+      expect(open.length).toBe(1);
+      expect(open[0].request.body.items.length).toBeLessThanOrEqual(5);
+      requests++;
+      open[0].flush({ success: true, data: open[0].request.body.items.map(result) });
+    }
+    expect(requests).toBe(43);
+    expect(c.bookedCount()).toBe(212);
+    expect(c.unfinished()).toEqual([]);
+  });
+
+  it('stops when the connection drops, keeps what was booked, and finishes only the rest', () => {
+    const { fixture, c } = create();
+    const rows = Array.from({ length: 12 }, (_, i) => row(i + 2, 'x', true));
+    c.preview.set(sheet(...rows));
+    c.picked.set(new Set(rows.map((r) => r.row)));
+    c.confirm();
+    const first = books()[0];
+    first.flush({ success: true, data: first.request.body.items.map(result) });
+    books()[0].error(new ProgressEvent('error'));
+    expect(books().length).toBe(0);
+    expect(c.bookedCount()).toBe(5);
+    expect(c.results().length).toBe(12);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Finish the 7 not booked yet');
+
+    c.finish();
+    for (let open = books(); open.length; open = books()) open[0].flush({ success: true, data: open[0].request.body.items.map(result) });
+    expect(c.bookedCount()).toBe(12);
+    expect(c.results().map((r: BulkResult) => r.row)).toEqual(rows.map((r) => r.row));
+    expect(c.unfinished()).toEqual([]);
   });
 });

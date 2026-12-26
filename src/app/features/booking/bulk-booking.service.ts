@@ -25,6 +25,8 @@ export interface BulkRow {
   warning?: string | null;
 }
 
+/** One row as read from the sheet, not priced yet; `error` is set when the sheet itself rules it out. */
+export interface SheetRow { row: number; fields: Record<string, string>; error?: string | null; }
 export interface BulkPreview { rows: BulkRow[]; okCount: number; errorCount: number; okTotal: number; }
 export interface BulkItem { row: number; quoteId: string; optionId: string; }
 export interface BulkResult { row: number; booked: boolean; status: string; awb: string | null; reference: string | null; message: string; bookingId: string | null; }
@@ -36,13 +38,14 @@ export class BulkBookingService {
 
   template(): Observable<Blob> { return this.api.blob(API.portal.bulkTemplate); }
 
-  preview(file: File): Observable<BulkPreview> {
+  /** Every row of the sheet, however many; nothing is priced yet. */
+  read(file: File): Observable<SheetRow[]> {
     const body = new FormData();
     body.append('file', file);
-    return this.api.post<BulkPreview>(API.portal.bulkPreview, body);
+    return this.api.post<SheetRow[]>(API.portal.bulkRead, body);
   }
 
-  /** Re-checks and re-prices one row the customer edited on screen. */
+  /** Checks and prices one row: after the upload, and again when the customer edited it on screen. */
   checkRow(row: number, fields: Record<string, string>): Observable<BulkRow> {
     return this.api.post<BulkRow>(API.portal.bulkRow, { row, fields });
   }
