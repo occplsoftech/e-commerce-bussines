@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-26 (bulk booking: no limit on the number of shipments)
+
+- A bulk booking sheet can have any number of rows (it was 100; the file itself may still be up to 5 MB). The sheet is checked a few
+  rows at a time and booked five at a time, with a progress bar. If the connection drops while booking, the rows not confirmed are
+  listed with a button to finish them; a shipment already booked is never booked twice.
+- Requests that find the login expired at the same moment now share one renewal, so a long upload does not sign the customer out.
+- Needs the courier-service change `feat/portal-bulk-no-limit` first.
+
 ## Unreleased — 2026-12-23 (documents need no dimensions; Select buttons line up)
 
 - Booking a Document no longer asks for length, breadth and height; it is priced on its actual weight. Shipment type now comes

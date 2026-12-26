@@ -1,22 +1,30 @@
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '@core/services/notification.service';
 import { Icon } from '@shared/components/icon';
 import { errorMessage, saveBlob } from '@shared/utils/http-error';
-import { catchError, from, map, mergeMap, of, toArray } from 'rxjs';
+import { Observable, bufferCount, catchError, concatMap, from, map, mergeMap, of, retry, switchMap, tap, toArray } from 'rxjs';
 import { PortalService } from '@core/services/portal.service';
 import { BookingDetail } from '@core/models/portal.model';
-import { BulkBookingService, BulkItem, BulkPreview, BulkResult, BulkRow } from './bulk-booking.service';
+import { BulkBookingService, BulkItem, BulkPreview, BulkResult, BulkRow, SheetRow } from './bulk-booking.service';
 import { ShippingLabel } from './shipping-label';
 import { CustomerNameStore } from '@core/services/customer-name.store';
 import { printLabels } from './label-sheet';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const MAX_BYTES = 5 * 1024 * 1024;
-/** How many shipments are loaded at once for printing (a sheet can have 100). */
+/** How many shipments are loaded at once for printing (a sheet can have any number). */
 const LABEL_LOADS_AT_ONCE = 6;
+/** How many rows are priced at the same time: each one may ask outside couriers. */
+const CHECKS_AT_ONCE = 4;
+/** Rows booked per request, one request after the other: few enough that a slow courier cannot time the request out. */
+const BOOK_PER_REQUEST = 5;
+const NOT_CHECKED = 'This row could not be checked. Click Edit, then Save and re-check.';
+const NOT_CONFIRMED = 'The server did not answer. Use the button below to finish it; a shipment already booked is not booked twice.';
+const NOT_SENT = 'Not sent yet, because the connection was lost. Use the button below to finish it.';
 
 /**
  * Book many shipments from one Excel sheet: download the template, upload it, see every row checked and priced (the customer's own
@@ -26,8 +34,18 @@ const LABEL_LOADS_AT_ONCE = 6;
 @Component({
   selector: 'ecb-bulk-booking',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, CurrencyPipe, RouterLink, FormsModule, ShippingLabel],
+  // leaving the page would lose the check, or the list of what was booked
+  host: { '(window:beforeunload)': 'warnBeforeLeaving($event)' },
+  imports: [Icon, CurrencyPipe, NgTemplateOutlet, RouterLink, FormsModule, ShippingLabel],
   template: `
+    <ng-template #bar>
+      @if (progress(); as g) {
+        <div class="progress" role="status">
+          <progress [value]="g.done" [max]="g.total" [attr.aria-label]="g.label"></progress>
+          <span>{{ g.label }} {{ g.done }} of {{ g.total }}. Keep this page open.</span>
+        </div>
+      }
+    </ng-template>
     <section class="page">
       <div class="page__head" data-icon="upload">
         <div>
@@ -43,9 +61,10 @@ const LABEL_LOADS_AT_ONCE = 6;
         <article class="app-card drop">
           <ecb-icon name="upload" />
           <p><strong>Choose your filled .xlsx file</strong></p>
-          <p class="text-caption">Up to 100 shipments. Use the template as it is: do not rename or remove its columns.</p>
+          <p class="text-caption">One row per shipment, any number of rows. Use the template as it is: do not rename or remove its columns.</p>
           <input #f type="file" [accept]="accept" hidden (change)="pick(f)" />
-          <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="f.click()">{{ busy() ? 'Checking…' : (preview() ? 'Choose another file' : 'Choose file') }}</button>
+          <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="f.click()">{{ busy() && !preview() ? 'Checking…' : (preview() ? 'Choose another file' : 'Choose file') }}</button>
+          @if (progress() && !preview()) { <ng-container [ngTemplateOutlet]="bar" /> }
         </article>
       }
 
@@ -105,6 +124,7 @@ const LABEL_LOADS_AT_ONCE = 6;
                 {{ busy() ? 'Booking…' : 'Book ' + picked().size + ' shipment' + (picked().size === 1 ? '' : 's') }}
               </button>
             </div>
+            <ng-container [ngTemplateOutlet]="bar" />
           </article>
         }
       }
@@ -137,15 +157,22 @@ const LABEL_LOADS_AT_ONCE = 6;
               </tbody>
             </table>
           </div>
+          @if (unfinished().length) {
+            <div class="actions">
+              <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="finish()">
+                {{ busy() ? 'Booking…' : 'Finish the ' + unfinished().length + ' not booked yet' }}</button>
+            </div>
+          }
+          <ng-container [ngTemplateOutlet]="bar" />
           @if (labelError()) { <p class="alert alert--warn" role="alert">{{ labelError() }}</p> }
           <div class="actions">
             <a class="btn btn--primary" routerLink="/shipments">View shipments</a>
             @if (bookedCount() > 0) {
-              <button type="button" class="btn btn--ghost" (click)="printAll()" [disabled]="printing()">
+              <button type="button" class="btn btn--ghost" (click)="printAll()" [disabled]="printing() || busy()">
                 <ecb-icon name="print" /> {{ printing() ? 'Preparing labels…' : 'Print all labels (' + bookedCount() + ')' }}</button>
             }
             <button type="button" class="btn btn--ghost" (click)="downloadResults()"><ecb-icon name="download" /> Download results (Excel)</button>
-            <button type="button" class="btn btn--ghost" (click)="reset()">Upload another sheet</button>
+            <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="reset()">Upload another sheet</button>
           </div>
           <!-- the labels are drawn here, out of sight, and copied to the print sheet by printLabels() -->
           <section class="labelbox labelbox--hidden" aria-hidden="true">
@@ -183,6 +210,8 @@ const LABEL_LOADS_AT_ONCE = 6;
     .labelbox--hidden { position: absolute; left: -10000px; top: 0; width: 1px; height: 1px; overflow: hidden; }
     .grid label { display: flex; flex-direction: column; gap: 4px; font: 500 15px var(--font-sans); color: var(--content-muted); min-width: 0; }
     .grid input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--surface-border); border-radius: var(--occpl-radius-md); background: var(--surface); color: var(--content-fg); font: 400 16px var(--font-sans); }
+    .progress { display: flex; flex-direction: column; gap: 6px; width: min(420px, 100%); margin-top: 14px; font: 500 15px var(--font-sans); }
+    .progress progress { width: 100%; height: 10px; accent-color: var(--occpl-color-primary); }
     .actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
     .alert { margin-top: 14px; }
   `]
@@ -194,10 +223,15 @@ export class BulkBooking {
   private readonly notify = inject(NotificationService);
   private readonly portal = inject(PortalService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly accept = `.xlsx,${XLSX}`;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  /** How far a check or a booking is. */
+  protected readonly progress = signal<{ label: string; done: number; total: number } | null>(null);
+  /** Rows whose booking was not confirmed: safe to send again, the server books each price only once. */
+  protected readonly unfinished = signal<BulkItem[]>([]);
   protected readonly preview = signal<BulkPreview | null>(null);
   protected readonly picked = signal<Set<number>>(new Set());
   protected readonly results = signal<BulkResult[] | null>(null);
@@ -234,14 +268,28 @@ export class BulkBooking {
     if (file.size > MAX_BYTES) { this.error.set('The file is larger than 5 MB.'); return; }
     this.busy.set(true);
     this.preview.set(null);
-    this.service.preview(file).subscribe({
-      next: (p) => {
-        this.preview.set(p);
-        this.picked.set(new Set(p.rows.filter((r) => r.ok).map((r) => r.row)));
+    this.service.read(file).pipe(switchMap((rows) => this.checkAll(rows)), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (rows) => {
+        const ok = rows.filter((r) => r.ok);
+        this.preview.set({ rows, okCount: ok.length, errorCount: rows.length - ok.length, okTotal: ok.reduce((s, r) => s + (r.total ?? 0), 0) });
+        this.picked.set(new Set(ok.map((r) => r.row)));
+        this.progress.set(null);
         this.busy.set(false);
       },
-      error: (e) => { this.busy.set(false); void errorMessage(e, 'The file could not be checked.').then((m) => this.error.set(m)); }
+      error: (e) => { this.busy.set(false); this.progress.set(null); void errorMessage(e, 'The file could not be checked.').then((m) => this.error.set(m)); }
     });
+  }
+
+  /** Checks and prices every row, a few at a time, so a long sheet never waits on one request. A row that gets no answer is kept as an error. */
+  private checkAll(rows: SheetRow[]): Observable<BulkRow[]> {
+    this.progress.set({ label: 'Checked', done: 0, total: rows.length });
+    return from(rows).pipe(
+      mergeMap((r) => (r.error ? of(unchecked(r, r.error)) : this.service.checkRow(r.row, r.fields).pipe(
+        retry({ count: 1, delay: 1000 }), catchError(() => of(unchecked(r, NOT_CHECKED)))))
+        .pipe(tap(() => this.progress.update((g) => g && { ...g, done: g.done + 1 }))), CHECKS_AT_ONCE),
+      toArray(),
+      map((checked) => checked.sort((a, b) => a.row - b.row))
+    );
   }
 
   protected edit(r: BulkRow): void {
@@ -291,13 +339,51 @@ export class BulkBooking {
     const items: BulkItem[] = (this.preview()?.rows ?? [])
       .filter((r: BulkRow) => r.ok && this.picked().has(r.row) && r.quoteId && r.optionId)
       .map((r) => ({ row: r.row, quoteId: r.quoteId!, optionId: r.optionId! }));
-    if (!items.length) return;
+    if (items.length) this.send(items, []);
+  }
+
+  /** Sends the rows that were not confirmed once more and puts their outcome in place. */
+  protected finish(): void {
+    const items = this.unfinished();
+    if (!items.length || this.busy()) return;
+    const again = new Set(items.map((i) => i.row));
+    this.send(items, (this.results() ?? []).filter((r) => !again.has(r.row)));
+  }
+
+  /**
+   * Books a few rows per request, one request after the other. When a request gets no answer the rest is not sent: those rows and the
+   * unanswered ones are listed as not confirmed, and can be sent again without booking anything twice.
+   */
+  private send(items: BulkItem[], earlier: BulkResult[]): void {
     this.busy.set(true);
     this.error.set('');
-    this.service.book(items).subscribe({
-      next: (rs) => { this.results.set(rs); this.busy.set(false); this.notify.success(`${rs.filter((r) => r.booked).length} of ${rs.length} shipments booked.`); },
-      error: (e) => { this.busy.set(false); void errorMessage(e, 'The bookings could not be completed. Check Shipments before trying again.').then((m) => this.error.set(m)); }
+    this.closeEditor();
+    this.progress.set({ label: 'Booked', done: 0, total: items.length });
+    let lost = false;
+    const unanswered = (chunk: BulkItem[], message: string): BulkResult[] => {
+      lost = true;
+      return chunk.map((i) => ({ row: i.row, booked: false, status: 'NOT_CONFIRMED', awb: null, reference: null, message, bookingId: null }));
+    };
+    from(items).pipe(
+      bufferCount(BOOK_PER_REQUEST),
+      concatMap((chunk) => lost ? of(unanswered(chunk, NOT_SENT)) : this.service.book(chunk).pipe(
+        tap(() => this.progress.update((g) => g && { ...g, done: g.done + chunk.length })),
+        catchError(() => of(unanswered(chunk, NOT_CONFIRMED))))),
+      toArray()
+    ).subscribe((chunks) => {
+      const rs = chunks.flat();
+      // SUBMITTING: an earlier try of this row is still running on the server
+      const open = new Set(rs.filter((r) => r.status === 'NOT_CONFIRMED' || r.status === 'SUBMITTING').map((r) => r.row));
+      this.unfinished.set(items.filter((i) => open.has(i.row)));
+      this.results.set([...earlier, ...rs].sort((a, b) => a.row - b.row));
+      this.progress.set(null);
+      this.busy.set(false);
+      this.notify.success(`${rs.filter((r) => r.booked).length} of ${rs.length} shipments booked.`);
     });
+  }
+
+  protected warnBeforeLeaving(event: BeforeUnloadEvent): void {
+    if (this.busy()) event.preventDefault();
   }
 
   protected packageNumbers(b: BookingDetail): number[] {
@@ -351,9 +437,20 @@ export class BulkBooking {
   protected reset(): void {
     this.labelBookings.set([]);
     this.results.set(null);
+    this.unfinished.set([]);
     this.preview.set(null);
     this.picked.set(new Set());
     this.closeEditor();
     this.error.set('');
   }
+}
+
+/** A sheet row that has no price: shown as an error the customer can fix with Edit. */
+function unchecked(r: SheetRow, error: string): BulkRow {
+  return {
+    row: r.row, deliveryName: r.fields['Delivery Name'] || null, deliveryPincode: r.fields['Delivery Pincode'] || null,
+    weightKg: Number(r.fields['Weight (kg)']) || null, paymentMode: r.fields['Payment Mode (PREPAID/COD/TOPAY)'] || 'PREPAID',
+    ok: false, error, quoteId: null, optionId: null, providerCode: null, providerName: null, serviceName: null, basis: null, total: null,
+    fields: r.fields
+  };
 }
