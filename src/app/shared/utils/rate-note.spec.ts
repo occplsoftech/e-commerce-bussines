@@ -12,4 +12,11 @@ describe('minChargeNote', () => {
     expect(minChargeNote({ chargeableWeightKg: null }, 5, 1)).toBeNull();
     expect(minChargeNote({ chargeableWeightKg: 20 }, null, null)).toBeNull();
   });
+
+  it('says nothing when the weight is only rounded up to the next full kg', () => {
+    expect(minChargeNote({ chargeableWeightKg: 3 }, 2.3, 0.2)).toBeNull();
+    expect(minChargeNote({ chargeableWeightKg: 5 }, 2, 4.8)).toBeNull();
+    expect(minChargeNote({ chargeableWeightKg: 1 }, 0.1, 0)).toBeNull();
+    expect(minChargeNote({ chargeableWeightKg: 4 }, 2.3, 0.2)).toBe('Minimum chargeable weight 4 kg applies');
+  });
 });
