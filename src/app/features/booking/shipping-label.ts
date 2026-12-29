@@ -16,7 +16,7 @@ import { code128B } from '@shared/utils/code128';
     @let b = booking();
     <div class="ecb-label" role="document" [attr.aria-label]="'Shipping label ' + code() + (total() > 1 ? ', package ' + index() + ' of ' + total() : '')">
       <header class="l-head">
-        <strong>OCCPL SOFTECH</strong>
+        <strong>OCCPL Logistics Pvt Ltd</strong>
         <span class="l-svc">{{ service() }}</span>
         @if (total() > 1) { <em class="l-pkg">{{ index() }} / {{ total() }}</em> }
       </header>

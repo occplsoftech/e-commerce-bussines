@@ -1,4 +1,4 @@
-# e-commerce-business — OCCPL SOFTECH customer shipping portal
+# e-commerce-business — OCCPL Logistics Pvt Ltd customer shipping portal
 
 Angular 20 web app for a courier company's **business customers**: sign in, enter a shipment, compare courier
 rates, book, and follow shipments. The backend is [`courier-service`](https://github.com/occplsoftech/courier-service)
@@ -25,7 +25,7 @@ Per deployment, at container start (`docker/40-runtime-config.sh` writes `assets
 | Variable | Meaning |
 |---|---|
 | `PORTAL_COMPANY_CODE` | Courier company whose customers sign in here. Blank shows a Company code field. |
-| `PORTAL_COMPANY_NAME` | Brand shown in the app (default `OCCPL SOFTECH`). |
+| `PORTAL_COMPANY_NAME` | Brand shown in the app (default `OCCPL Logistics Pvt Ltd`). |
 | `PORTAL_SUPPORT_EMAIL` | Contact shown on the sign-in page. |
 
 The container's nginx forwards `/api/` to a host named `backend` (resolved per request).
@@ -61,7 +61,7 @@ Runtime settings (environment variables of the container, read at every start in
 | Variable | Meaning |
 |---|---|
 | `PORTAL_COMPANY_CODE` | Courier company whose customers sign in (blank: the sign-in page asks for a company code) |
-| `PORTAL_COMPANY_NAME` | Brand shown in the app (default `OCCPL SOFTECH`) |
+| `PORTAL_COMPANY_NAME` | Brand shown in the app (default `OCCPL Logistics Pvt Ltd`) |
 | `PORTAL_SUPPORT_EMAIL` | Shown on the sign-in page |
 
 Backend settings (courier-service): `CUSTOMER_PORTAL_BASE_URL` (links in emails), the CORS origin list, and the courier
