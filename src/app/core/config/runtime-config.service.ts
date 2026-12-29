@@ -10,7 +10,7 @@ export interface RuntimeConfig {
   supportEmail: string;
 }
 
-const DEFAULTS: RuntimeConfig = { companyCode: '', companyName: 'OCCPL SOFTECH', supportEmail: '' };
+const DEFAULTS: RuntimeConfig = { companyCode: '', companyName: 'OCCPL Logistics Pvt Ltd', supportEmail: '' };
 
 @Injectable({ providedIn: 'root' })
 export class RuntimeConfigService {

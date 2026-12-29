@@ -3,6 +3,6 @@
 export const environment = {
   production: true,
   apiBaseUrl: '/api/v1',
-  appName: 'OCCPL SOFTECH',
+  appName: 'OCCPL Logistics Pvt Ltd',
   accessTokenSkewSeconds: 30
 };
